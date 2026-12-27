@@ -1,0 +1,8 @@
+# date: 2026-12-27T12:00:33+08:00
+# cmd : python3 04_verifier/run_verifier.py mutants/m2_frame_state_shared
+---
+TARGET mutants/m2_frame_state_shared: 12 passed / 2 failed (tests=14, score=85.71, resolved=False)
+  FAILED: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+  FAILED: 相邻动作之间的帧状态互不串味（快照不可变）
+RESULT: FAIL
+--- exit: 1

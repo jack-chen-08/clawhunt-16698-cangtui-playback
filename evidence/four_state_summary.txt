@@ -1,0 +1,8 @@
+# 四态实跑 evidence（2026-12-27T11:59:43+08:00）
+
+- 02_starter (02_starter) → exit 1；10 passed / 4 failed
+- 03_reference (03_reference) → exit 0；14 passed / 0 failed
+- alt_1 (variants/alt_1) → exit 0；14 passed / 0 failed
+- alt_2 (variants/alt_2) → exit 0；14 passed / 0 failed
+- m1_ascii_loses_target (mutants/m1_ascii_loses_target) → exit 1；12 passed / 2 failed
+- m2_frame_state_shared (mutants/m2_frame_state_shared) → exit 1；12 passed / 2 failed

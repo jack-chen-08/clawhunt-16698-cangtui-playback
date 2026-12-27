@@ -1,0 +1,22 @@
+{
+  "note": "变异体 = 只把参考解的某一处修复回退成 02_starter 版（其余与 03_reference 逐字节相同）；必须被 14 条用例抓到。",
+  "base": "03_reference",
+  "starter": "02_starter",
+  "generated_at": "2026-12-27T12:00:33+08:00",
+  "mutants": [
+    {
+      "id": "m1_ascii_loses_target",
+      "path": "mutants/m1_ascii_loses_target",
+      "file_reverted_to_starter": "src/lib/generator.js",
+      "defect": "F1",
+      "what": "ASCII 归档回到起始版：玩家站目标点写 @（目标点被吃掉），箱子落位写 $ 而非 *"
+    },
+    {
+      "id": "m2_frame_state_shared",
+      "path": "mutants/m2_frame_state_shared",
+      "file_reverted_to_starter": "src/lib/playback.js",
+      "defect": "F2",
+      "what": "逐帧状态回到起始版：帧里塞可变 state 引用，早期帧全被末态倒灌"
+    }
+  ]
+}

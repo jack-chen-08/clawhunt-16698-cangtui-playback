@@ -1,0 +1,9 @@
+# date: 2026-12-27T12:00:45+08:00
+# cmd : python3 scripts/run_evidence.py（第 5 步：镜像同源对账）
+---
+SAME    02_starter     <- starter        files=28 only_a=0 only_b=0 differ=0 []
+SAME    03_reference   <- solution       files=28 only_a=0 only_b=0 differ=0 []
+SAME    04_verifier    <- verifier       files=11 only_a=0 only_b=0 differ=0 []
+SAME    cangtui_playback/src/lib/generator.js == 03_reference/src/lib/generator.js
+SAME    cangtui_playback/src/lib/playback.js == 03_reference/src/lib/playback.js
+--- exit: 0

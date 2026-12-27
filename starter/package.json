@@ -1,0 +1,13 @@
+{
+  "name": "cangtui-playback",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "《仓推》独立中型项目 游玩轨迹素材包（自研 HTML5 Canvas 游戏 + 确定性录制管线）",
+  "scripts": {
+    "record": "node tools/record.mjs",
+    "video": "python3 tools/make_video.py",
+    "verify": "python3 tools/align_verify.py",
+    "test": "bash tests/run_tests.sh"
+  }
+}

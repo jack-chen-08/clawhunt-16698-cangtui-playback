@@ -1,0 +1,101 @@
+diff -ruN 02_starter/src/lib/generator.js 03_reference/src/lib/generator.js
+--- 02_starter/src/lib/generator.js	2026-12-27 10:45:19.372359000 +0800
++++ 03_reference/src/lib/generator.js	2026-12-27 10:33:55.000000000 +0800
+@@ -109,14 +109,21 @@
+   throw new Error('level generation failed for seed=' + seed + ' index=' + index);
+ }
+ 
+-// 关卡导出为 ASCII（起始版 / 有缺陷）：先把目标点写成 '.'、箱子写成 '$'，最后把玩家整格覆盖成 '@'。
+-// 玩家初始若正站在目标点上，那一格的目标点信息就被吃掉了（缺陷编号 F1）。
++// 关卡导出为 ASCII（便于人读与 scene.json 存档）
+ export function levelToAscii(level) {
++  // 逐格按「墙 > 箱/目标 > 玩家」的优先级落字，玩家站在目标点上写 '+'（否则 ascii 会把目标点吃掉）
+   const g = level.walls.map((r) => r.split(''));
+-  const draw = (arr, ch) => arr.forEach(([x, y]) => { g[y][x] = ch; });
+-  draw(level.targets, '.');
+-  draw(level.boxes, '$');
+-  draw(level.targets.filter((t) => level.boxes.some((b) => b[0] === t[0] && b[1] === t[1])), '*');
+-  g[level.player[1]][level.player[0]] = '@';
++  const hasBox = (x, y) => level.boxes.some((b) => b[0] === x && b[1] === y);
++  const hasTgt = (x, y) => level.targets.some((t) => t[0] === x && t[1] === y);
++  for (let y = 0; y < level.rows; y++) {
++    for (let x = 0; x < level.cols; x++) {
++      if (g[y][x] === '#') continue;
++      const b = hasBox(x, y);
++      const t = hasTgt(x, y);
++      g[y][x] = b && t ? '*' : b ? '$' : t ? '.' : ' ';
++    }
++  }
++  const [px, py] = level.player;
++  g[py][px] = hasTgt(px, py) ? '+' : '@';
+   return g.map((r) => r.join('')).join('\n');
+ }
+diff -ruN 02_starter/src/lib/playback.js 03_reference/src/lib/playback.js
+--- 02_starter/src/lib/playback.js	2026-12-27 10:47:16.927897600 +0800
++++ 03_reference/src/lib/playback.js	2026-12-27 10:46:44.000000000 +0800
+@@ -1,6 +1,4 @@
+-// 时间线回放引擎（起始版 / 有缺陷）：逐帧描述里直接塞的是**可变状态对象**本身，
+-// 状态推进是就地改写 ⇒ 前面所有帧读到的都是末态（缺陷编号 F2）。
+-// 修法见 03_reference/src/lib/playback.js（每次推进拍不可变快照 snapOf）。
++// 时间线回放引擎：把 trajectory.json（关卡定义 + 输入动作表）按帧展开成逐帧描述。
+ // Node（tools/record.mjs 产出 jsonl 证据）与浏览器（record.html 渲染视频）共用这一份，
+ // 保证「证据文件里的状态」与「画面里的状态」来自同一段代码、同一条输入序列。
+ 
+@@ -12,6 +10,19 @@
+   return Math.round((f * 1000) / fps);
+ }
+ 
++// 逐帧状态必须是快照：状态推进是就地改写的，直接引用会让所有早期帧都显示末态
++function snapOf(state) {
++  return {
++    levelId: state.levelId,
++    player: state.player.slice(),
++    boxes: state.boxes.map((b) => b.slice()),
++    steps: state.steps,
++    pushes: state.pushes,
++    undoDepth: state.undoDepth,
++    solved: state.solved,
++  };
++}
++
+ export function levelScore(steps, optimalLen) {
+   return Math.max(200, 1000 - 10 * Math.max(0, steps - optimalLen));
+ }
+@@ -36,7 +47,8 @@
+   let solvedLevels = 0;
+   let lastAction = null;
+   let cursor = null;
+-    let animState = null; // 当前正在播的滑动动画（跨帧存活到 ANIM_FRAMES 帧）
++  let snap = null;
++  let animState = null; // 当前正在播的滑动动画（跨帧存活到 ANIM_FRAMES 帧）
+ 
+   for (let f = 0; f < total; f++) {
+     while (bi + 1 < blocks.length && f >= blocks[bi + 1].start) bi += 1;
+@@ -48,8 +60,10 @@
+     // 进入新关卡块（含第二段第一个关卡块）：重置状态
+     if (blk && !inTransition && state && state.levelId !== blk.def.id) {
+       state = createState(blk.def);
++      snap = snapOf(state);
+     } else if (blk && !inTransition && state === null) {
+       state = createState(blk.def);
++      snap = snapOf(state);
+     }
+ 
+     let phase;
+@@ -102,6 +116,7 @@
+       a.score_after = score;
+       a.solved_levels_after = solvedLevels;
+       lastAction = a;
++      snap = snapOf(state);
+       if (anim) animState = { ...anim, frame: f };
+     }
+     // 动画窗：动作帧起连续 ANIM_FRAMES 帧带 anim（t=0..ANIM_FRAMES-1），之后清掉
+@@ -127,7 +142,7 @@
+       levelIdx: blk && !inTransition ? blk.levelIdx : null,
+       levelDef: blk && !inTransition ? blk.def : null,
+       phase,
+-      state,
++      state: snap,
+       anim: animOut,
+       lastAction,
+       cursor: cursor && f - cursor.frame < 24 ? { x: cursor.x, y: cursor.y, age: f - cursor.frame } : null,

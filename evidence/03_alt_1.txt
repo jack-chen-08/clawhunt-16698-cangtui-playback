@@ -1,0 +1,6 @@
+# date: 2026-12-27T12:00:15+08:00
+# cmd : python3 04_verifier/run_verifier.py variants/alt_1
+---
+TARGET variants/alt_1: 14 passed / 0 failed (tests=14, score=100.0, resolved=True)
+RESULT: PASS
+--- exit: 0

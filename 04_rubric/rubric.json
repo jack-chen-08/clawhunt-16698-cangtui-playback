@@ -1,0 +1,32 @@
+{
+  "package": "16698",
+  "title": "《仓推》CANGTUI · B3 游玩轨迹素材 + 可判分任务包（独立中型 · 困难）",
+  "max": 100,
+  "machine_max": 100,
+  "manual_max": 0,
+  "resolve_rule": "resolved = (failed == 0 and tests == 14)；score = 100 * passed / 14",
+  "pass_line": "全绿（14/14，resolved=true）才算通过；85.0 只是内部预警线，不当作放行线",
+  "dimensions": [
+    {"id": "A", "name": "求解器最短步数与最优序列", "points": 2, "judge": "machine",
+     "entry": "04_verifier/run_verifier.py", "tests": ["test_01 第 1 条", "test_01 第 2 条"],
+     "rule": "隐藏夹具 HF-1..HF-4 上 shortest().dist 必须等于 oracle 独立 BFS 的距离，dirs 必须是等长最优序列"},
+    {"id": "B", "name": "ASCII 无损与三态字符（F1 判据点）", "points": 2, "judge": "machine",
+     "entry": "04_verifier/run_verifier.py", "tests": ["test_01 第 3 条", "test_01 第 4 条"],
+     "rule": "期望文本由 oracle 的 levelToAscii 给出；玩家站目标必须 '+'、箱子落位必须 '*'（SYN-2 / SYN-3 锁边界）"},
+    {"id": "C", "name": "剩余步数链与撤销", "points": 3, "judge": "machine",
+     "entry": "04_verifier/run_verifier.py", "tests": ["test_02 第 1..3 条"],
+     "rule": "沿最优序列每走一步 remaining 严格 -1、末态 0；撤销精确回滚（player/boxes/steps/pushes/undoDepth）；SYN-1 最短=1"},
+    {"id": "D", "name": "逐帧状态快照（F2 判据点）", "points": 3, "judge": "machine",
+     "entry": "04_verifier/run_verifier.py", "tests": ["test_03 第 1..3 条"],
+     "rule": "每帧 state 必须等于当时的 oracle 重放状态（steps/pushes/player/boxes）；帧间互不串味（改后面帧不影响前面帧）；t_ms 口径一致"},
+    {"id": "E", "name": "相位 / 动作槽 / 动画窗（契约项，不是缺陷）", "points": 2, "judge": "machine",
+     "entry": "04_verifier/run_verifier.py", "tests": ["test_04 第 1 条", "test_04 第 2 条"],
+     "rule": "12 帧动作槽、8 帧动画窗的 phase/anim 字段与 oracle 时间线一致；起始工程本就具备，属不可破坏的契约"},
+    {"id": "F", "name": "计分", "points": 2, "judge": "machine",
+     "entry": "04_verifier/run_verifier.py", "tests": ["test_05 第 1 条", "test_05 第 2 条"],
+     "rule": "levelScore 公式与 oracle 一致；每关只计一次（重进不重复计分）"}
+  ],
+  "blocking": "docs/BLOCKING_CRITERIA.md（BC-1..BC-8 任一成立 ⇒ 整包不通过，不论得分）",
+  "evidence": "evidence/INDEX.md（逐项列出实跑数值与复跑命令）",
+  "rerun": ["python3 04_verifier/run_verifier.py 03_reference", "python3 04_verifier/test_package.py", "python3 scripts/run_evidence.py"]
+}

@@ -1,0 +1,86 @@
+# date: 2026-12-27T12:00:46+08:00
+# cmd : cd cangtui_playback && bash tests/run_tests.sh
+---
+########## 1/3 check_evidence.py ##########
+== 基本规模 ==
+  PASS  两段结构（SEG A / SEG B）
+  PASS  关卡数 16（实际 16）
+  PASS  7200 帧 @60fps = 120s
+  PASS  每关棋盘 11x9
+  PASS  每关箱子 ≥2；3 箱关 2 张
+  PASS  最短解长度落在困难档 [22,36]
+== 哈希一致性 ==
+  PASS  16 关 ascii_sha256 全部对得上
+== 时间轴 ==
+  PASS  events: t_ms == round(frame*1000/60)（1252 行）
+  PASS  events: frame 单调不减
+  PASS  states: t_ms == round(frame*1000/60)（238 行）
+  PASS  states: frame 严格递增
+  PASS  solver_trace: t_ms == round(frame*1000/60)（489 行）
+  PASS  solver_trace: frame 严格递增
+  PASS  events 时间落在 [0,120000]ms
+  PASS  events 帧号 ≤ 7199
+== states.jsonl 采样口径 ==
+  PASS  相邻快照间隔 ∈ {30,60,90} 帧（取整只出现在 1s 转场处）：实际 [30, 90]
+  PASS  快照帧号均为 30 的整数倍（500ms 网格）
+  PASS  快照条数 238 ≥ 238
+  PASS  快照字段齐备：['boxes', 'level', 'player', 'pushes', 'score', 'solved', 'steps', 'undo_depth']
+== solver_trace 求解链 ==
+  PASS  trace 条数 == 动作数（489）
+  PASS  trace 覆盖 16 关（实际 16）
+  PASS  每关最优动作链 remaining 每步严格 -1 且末态 rem=0
+== events.jsonl 六类事件 ==
+  PASS  事件类型合法：{'level': 36, 'state': 238, 'key': 473, 'step': 473, 'mouse': 16, 'score': 16}
+  PASS  key 事件数 == 键类动作数（473 = 489-16）
+  PASS  mouse 事件数 == 撤销演示数（每关 1 次，共 16）
+  PASS  level 事件含 load/clear（36 条）
+  PASS  score 事件 16 条（每关通关一次）
+  PASS  state 事件与快照条数一致（238）
+== 两个种子确实不同 ==
+  PASS  seed A/B 不同：['0x1A2B3C4D', '0x9F3A7C11']
+  PASS  两段关卡棋面无重复（16 张全不同）
+
+RESULT: PASS（全部通过）
+
+########## 2/3 solve.py --sample 3（独立 Python 复算） ##########
+[A-L4 slot 13] frame=1914 t_ms=31900 action=ArrowLeft:left
+    trace remaining_before=21  python BFS=21  nodes=3842  -> MATCH
+[B-L0 slot 8] frame=3789 t_ms=63150 action=ArrowUp:up
+    trace remaining_before=25  python BFS=25  nodes=47079  -> MATCH
+[B-L4 slot 4] frame=5505 t_ms=91750 action=mouse:undo(870,565)
+    trace remaining_before=33  python BFS=33  nodes=23176  -> MATCH
+
+RESULT: PASS
+
+########## 3/3 check_video.py ##########
+{
+ "file": "video.mp4",
+ "size_bytes": 6165182,
+ "codec_name": "h264",
+ "codec_tag_string": "avc1",
+ "width": 1280,
+ "height": 720,
+ "time_base": "1/15360",
+ "nb_frames": 7200,
+ "frame_deltas_ticks": [
+  256
+ ],
+ "avg_frame_rate": "60/1",
+ "r_frame_rate": "60/1",
+ "duration_seconds": 120.0,
+ "constant_frame_delta": true
+}
+== 视频规格断言 ==
+  PASS  编码 H.264（实际 h264 / tag avc1）
+  PASS  分辨率 1280x720（实际 1280x720）
+  PASS  帧率 60/1 fps
+  PASS  总帧数 7200（实际 7200）
+  PASS  时长 120.000s（实际 120.0）
+  PASS  帧间隔恒定（stts 只有一种 delta：[256]）
+  PASS  末帧时间 119983ms 与容器时长 120000.0ms 差 17.0ms ≤ 1 帧(16.7ms)
+  PASS  events.jsonl 末条 t_ms=119983 ≤ 视频时长+1帧
+
+RESULT: PASS（视频规格全部达标）
+
+RESULT: PASS
+--- exit: 0

@@ -1,0 +1,20 @@
+# date: 2026-12-27T12:00:33+08:00
+# cmd : python3 04_verifier/run_verifier.py evidence/_empty_submission
+---
+TARGET evidence/_empty_submission: 0 passed / 14 failed (tests=14, score=0.0, resolved=False)
+  FAILED: 隐藏关卡：候选 shortest 的最短步数 == oracle BFS
+  FAILED: 隐藏关卡：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  FAILED: ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
+  FAILED: ASCII 三态字符：玩家站目标写 +，箱子落位写 *
+  FAILED: 从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0
+  FAILED: 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
+  FAILED: tinyLevel：最短解 = 1 步（左推），与 oracle 一致
+  FAILED: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+  FAILED: 相邻动作之间的帧状态互不串味（快照不可变）
+  FAILED: t_ms 是帧号的纯函数：round(f*1000/60)
+  FAILED: 相位序列与动作槽一致（intro → play → outro，无洞无重叠）
+  FAILED: 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
+  FAILED: levelScore 公式与边界
+  FAILED: timeline 里 score 单调不减，且每关通关只计一次
+RESULT: FAIL
+--- exit: 1

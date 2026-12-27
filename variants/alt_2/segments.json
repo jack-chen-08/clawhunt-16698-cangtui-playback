@@ -1,0 +1,22 @@
+{
+ "version": 2,
+ "note": "两段结构：SEG A 0~60s（种子 A），SEG B 60~120s（种子 B，开头 60 帧 = 1 秒转场标注）",
+ "segments": [
+  {
+   "index": 0,
+   "name": "A",
+   "seed": "0x1A2B3C4D",
+   "start_frame": 0,
+   "end_frame": 3600,
+   "transition_frames": 0
+  },
+  {
+   "index": 1,
+   "name": "B",
+   "seed": "0x9F3A7C11",
+   "start_frame": 3600,
+   "end_frame": 7200,
+   "transition_frames": 60
+  }
+ ]
+}

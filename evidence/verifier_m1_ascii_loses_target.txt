@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: 隐藏关卡：候选 shortest 的最短步数 == oracle BFS
+ok 1 - 隐藏关卡：候选 shortest 的最短步数 == oracle BFS
+  ---
+  duration_ms: 2328.410596
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡：最优方向序列按 oracle 规则重放能通关且步数等于最优
+ok 2 - 隐藏关卡：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  ---
+  duration_ms: 737.516393
+  type: 'test'
+  ...
+# Subtest: ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
+not ok 3 - ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
+  ---
+  duration_ms: 136.712599
+  type: 'test'
+  location: '/mnt/c/Users/X/Desktop/交付_16698/04_verifier/test_01_generator_oracle.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    HF-2: ascii 目标点与关卡数据不一致
+    
+    '6,7' !== '3,6 6,7'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '3,6 6,7'
+  actual: '6,7'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/c/Users/X/Desktop/%E4%BA%A4%E4%BB%98_16698/04_verifier/test_01_generator_oracle.mjs:41:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ASCII 三态字符：玩家站目标写 +，箱子落位写 *
+not ok 4 - ASCII 三态字符：玩家站目标写 +，箱子落位写 *
+  ---
+  duration_ms: 8.5921
+  type: 'test'
+  location: '/mnt/c/Users/X/Desktop/交付_16698/04_verifier/test_01_generator_oracle.mjs:51:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    玩家站在目标点 (2,2) 上应写成 +（不能只写 @ 把目标吃掉）
+    
+    '@' !== '+'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '+'
+  actual: '@'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/c/Users/X/Desktop/%E4%BA%A4%E4%BB%98_16698/04_verifier/test_01_generator_oracle.mjs:55:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0
+ok 5 - 从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0
+  ---
+  duration_ms: 5357.193678
+  type: 'test'
+  ...
+# Subtest: 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
+ok 6 - 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
+  ---
+  duration_ms: 7.4654
+  type: 'test'
+  ...
+# Subtest: tinyLevel：最短解 = 1 步（左推），与 oracle 一致
+ok 7 - tinyLevel：最短解 = 1 步（左推），与 oracle 一致
+  ---
+  duration_ms: 6.6715
+  type: 'test'
+  ...
+# Subtest: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+ok 8 - 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+  ---
+  duration_ms: 586.72634
+  type: 'test'
+  ...
+# Subtest: 相邻动作之间的帧状态互不串味（快照不可变）
+ok 9 - 相邻动作之间的帧状态互不串味（快照不可变）
+  ---
+  duration_ms: 229.518098
+  type: 'test'
+  ...
+# Subtest: t_ms 是帧号的纯函数：round(f*1000/60)
+ok 10 - t_ms 是帧号的纯函数：round(f*1000/60)
+  ---
+  duration_ms: 305.082097
+  type: 'test'
+  ...
+# Subtest: 相位序列与动作槽一致（intro → play → outro，无洞无重叠）
+ok 11 - 相位序列与动作槽一致（intro → play → outro，无洞无重叠）
+  ---
+  duration_ms: 1085.794398
+  type: 'test'
+  ...
+# Subtest: 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
+ok 12 - 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
+  ---
+  duration_ms: 220.402898
+  type: 'test'
+  ...
+# Subtest: levelScore 公式与边界
+ok 13 - levelScore 公式与边界
+  ---
+  duration_ms: 43.536297
+  type: 'test'
+  ...
+# Subtest: timeline 里 score 单调不减，且每关通关只计一次
+ok 14 - timeline 里 score 单调不减，且每关通关只计一次
+  ---
+  duration_ms: 1039.613526
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 12
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5613.444105

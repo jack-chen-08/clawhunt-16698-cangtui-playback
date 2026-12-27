@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+build/decoded_anchors/
+.DS_Store
+history.bundle
+evidence/sha256_history_bundle.txt

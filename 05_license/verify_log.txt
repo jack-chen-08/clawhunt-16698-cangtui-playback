@@ -1,0 +1,44 @@
+# verify_log · 05_license 授权件自检留痕（命令 / 退出码 / 结论）
+
+- 时间：2026-12-27T12:03+08:00（CST）
+- 工作目录：`~/桌面/交付_16698`
+
+## 1) 授权件 sha256（两两对账用）
+
+```
+$ sha256sum 05_license/LICENSE 05_license/licenses/*.txt 05_license/授权说明.md
+9807d41103c7b88247292596fdc124bd1c82d1a7eac40ce3cacd2712ac38eed0  05_license/LICENSE
+0aa81057bd2c5cc1d4a95c94df10e2ecbecad8017a85cafb2075b91822524385  05_license/licenses/self-code-MIT.txt
+01ba777aebf7b9b989dd8215ac8f78c9517da6602560cd718f74d5fe3bae822a  05_license/licenses/verifier-cases-MIT.txt
+17f729a40517fdac142d889ed394c7a230bb5d67bac64afb324a2bd1a729beb1  05_license/授权说明.md
+exit: 0
+```
+
+## 2) 全文自检
+
+```
+$ grep -c "MIT" 05_license/LICENSE            → 2（标题 MIT License + 正文提及），exit 0
+$ wc -c 05_license/LICENSE                    → 1355 字节（标准 MIT 全文 + 版权行 + 授权范围补充）
+$ wc -c 05_license/licenses/*.txt             → self-code-MIT.txt 1501 / verifier-cases-MIT.txt 1515
+```
+
+## 3) 口径一致性（三处都写 MIT，无互相打架）
+
+```
+$ grep -rl "MIT" docs/SOURCES_AND_LICENSES.md cangtui_playback/PROVENANCE.md 05_license/授权说明.md
+docs/SOURCES_AND_LICENSES.md
+cangtui_playback/PROVENANCE.md
+05_license/授权说明.md
+exit: 0
+```
+
+## 4) 结论
+
+| 检查 | 结论 |
+|---|---|
+| MIT 全文存在且非空 | PASS（1355 B） |
+| 代码 / 判分器 分别授权文本 | PASS（两份 1500 B 级） |
+| 中英文档口径一致（全部 MIT，覆盖 AI 训练评测 / 允许改写再发布） | PASS |
+| 无第三方素材、无凭据、无真实用户数据（`docs/SOURCES_AND_LICENSES.md` 逐件来源） | PASS |
+
+按口径**照实写**的两处说明：`Noto Sans CJK SC` 是本机系统字体（OFL 1.1）**未随包分发**；`align_verify.py` 用了本机 `Pillow`/`numpy`（仅工具侧，不影响交付物，且不在判分链路）。
