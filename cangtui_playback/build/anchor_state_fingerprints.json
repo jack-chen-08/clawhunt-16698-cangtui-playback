@@ -1,0 +1,318 @@
+[
+ {
+  "f": 0,
+  "phase": "intro",
+  "level": "A-L0",
+  "steps": 0,
+  "pushes": 0,
+  "undo_depth": 0,
+  "solved": false,
+  "player": [
+   5,
+   2
+  ],
+  "boxes": [
+   [
+    7,
+    5
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "remaining": 22
+ },
+ {
+  "f": 33,
+  "phase": "intro",
+  "level": "A-L0",
+  "steps": 0,
+  "pushes": 0,
+  "undo_depth": 0,
+  "solved": false,
+  "player": [
+   5,
+   2
+  ],
+  "boxes": [
+   [
+    7,
+    5
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "remaining": 22
+ },
+ {
+  "f": 70,
+  "phase": "play",
+  "level": "A-L0",
+  "steps": 1,
+  "pushes": 1,
+  "undo_depth": 1,
+  "solved": false,
+  "player": [
+   5,
+   3
+  ],
+  "boxes": [
+   [
+    7,
+    5
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "remaining": 21
+ },
+ {
+  "f": 114,
+  "phase": "play",
+  "level": "A-L0",
+  "steps": 3,
+  "pushes": 1,
+  "undo_depth": 3,
+  "solved": false,
+  "player": [
+   3,
+   3
+  ],
+  "boxes": [
+   [
+    7,
+    5
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "remaining": 19
+ },
+ {
+  "f": 350,
+  "phase": "play",
+  "level": "A-L0",
+  "steps": 22,
+  "pushes": 12,
+  "undo_depth": 22,
+  "solved": true,
+  "player": [
+   5,
+   4
+  ],
+  "boxes": [
+   [
+    7,
+    3
+   ],
+   [
+    9,
+    7
+   ],
+   [
+    4,
+    4
+   ]
+  ],
+  "remaining": 0
+ },
+ {
+  "f": 1725,
+  "phase": "intro",
+  "level": "A-L4",
+  "steps": 0,
+  "pushes": 0,
+  "undo_depth": 0,
+  "solved": false,
+  "player": [
+   1,
+   5
+  ],
+  "boxes": [
+   [
+    4,
+    1
+   ],
+   [
+    6,
+    6
+   ]
+  ],
+  "remaining": 32
+ },
+ {
+  "f": 3610,
+  "phase": "transition",
+  "level": null,
+  "steps": 30,
+  "pushes": 10,
+  "undo_depth": 30,
+  "solved": true,
+  "player": [
+   3,
+   4
+  ],
+  "boxes": [
+   [
+    4,
+    5
+   ],
+   [
+    2,
+    4
+   ]
+  ],
+  "remaining": null
+ },
+ {
+  "f": 3676,
+  "phase": "intro",
+  "level": "B-L0",
+  "steps": 0,
+  "pushes": 0,
+  "undo_depth": 0,
+  "solved": false,
+  "player": [
+   5,
+   3
+  ],
+  "boxes": [
+   [
+    4,
+    5
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    5,
+    1
+   ]
+  ],
+  "remaining": 31
+ },
+ {
+  "f": 3741,
+  "phase": "play",
+  "level": "B-L0",
+  "steps": 3,
+  "pushes": 0,
+  "undo_depth": 3,
+  "solved": false,
+  "player": [
+   5,
+   6
+  ],
+  "boxes": [
+   [
+    4,
+    5
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    5,
+    1
+   ]
+  ],
+  "remaining": 28
+ },
+ {
+  "f": 4180,
+  "phase": "play",
+  "level": "B-L1",
+  "steps": 3,
+  "pushes": 0,
+  "undo_depth": 3,
+  "solved": false,
+  "player": [
+   6,
+   1
+  ],
+  "boxes": [
+   [
+    1,
+    6
+   ],
+   [
+    8,
+    3
+   ]
+  ],
+  "remaining": 28
+ },
+ {
+  "f": 4544,
+  "phase": "play",
+  "level": "B-L1",
+  "steps": 31,
+  "pushes": 7,
+  "undo_depth": 31,
+  "solved": true,
+  "player": [
+   1,
+   6
+  ],
+  "boxes": [
+   [
+    1,
+    7
+   ],
+   [
+    6,
+    7
+   ]
+  ],
+  "remaining": 0
+ },
+ {
+  "f": 7199,
+  "phase": "outro",
+  "level": "B-L7",
+  "steps": 33,
+  "pushes": 12,
+  "undo_depth": 33,
+  "solved": true,
+  "player": [
+   5,
+   2
+  ],
+  "boxes": [
+   [
+    4,
+    4
+   ],
+   [
+    4,
+    2
+   ]
+  ],
+  "remaining": 0
+ }
+]

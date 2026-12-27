@@ -1,0 +1,122 @@
+[
+ {
+  "id": "A01",
+  "kind": "boot",
+  "frame": 0,
+  "t_ms": 0,
+  "seg": "A",
+  "phase": "intro",
+  "level": "A-L0",
+  "note": "第 0 帧：录制起点（SEG A 首关入场）"
+ },
+ {
+  "id": "A02",
+  "kind": "intro_mid",
+  "frame": 33,
+  "t_ms": 550,
+  "seg": "A",
+  "phase": "intro",
+  "level": "A-L0",
+  "note": "SEG A 首关入场横幅中段"
+ },
+ {
+  "id": "A03",
+  "kind": "move_anim",
+  "frame": 70,
+  "t_ms": 1167,
+  "seg": "A",
+  "phase": "play",
+  "level": "A-L0",
+  "note": "首关第一次推/走动作的滑动动画中段（t=+4 帧）"
+ },
+ {
+  "id": "A04",
+  "kind": "undo_click",
+  "frame": 114,
+  "t_ms": 1900,
+  "seg": "A",
+  "phase": "play",
+  "level": "A-L0",
+  "note": "鼠标点击「撤销」按钮的那一帧（鼠标事件坐标同名）"
+ },
+ {
+  "id": "A05",
+  "kind": "clear",
+  "frame": 350,
+  "t_ms": 5833,
+  "seg": "A",
+  "phase": "play",
+  "level": "A-L0",
+  "note": "SEG A 首关通关定格帧：逻辑通关事件帧为 342（该帧末步动画 k=0，箱体还画在旧格），+8 帧落位后取帧"
+ },
+ {
+  "id": "A06",
+  "kind": "level_intro_mid",
+  "frame": 1725,
+  "t_ms": 28750,
+  "seg": "A",
+  "phase": "intro",
+  "level": "A-L4",
+  "note": "SEG A 第 5 关入场横幅中段"
+ },
+ {
+  "id": "A07",
+  "kind": "transition",
+  "frame": 3610,
+  "t_ms": 60167,
+  "seg": "B",
+  "phase": "transition",
+  "level": null,
+  "note": "两段之间的 1 秒转场标注卡（frames 3600–3659）"
+ },
+ {
+  "id": "A08",
+  "kind": "seg_b_intro_mid",
+  "frame": 3676,
+  "t_ms": 61267,
+  "seg": "B",
+  "phase": "intro",
+  "level": "B-L0",
+  "note": "SEG B 首关入场横幅中段"
+ },
+ {
+  "id": "A09",
+  "kind": "move_anim",
+  "frame": 4180,
+  "t_ms": 69667,
+  "seg": "B",
+  "phase": "play",
+  "level": "B-L1",
+  "note": "SEG B 第 2 关垫步动作的滑动动画中段"
+ },
+ {
+  "id": "A10",
+  "kind": "undo_click",
+  "frame": 3741,
+  "t_ms": 62350,
+  "seg": "B",
+  "phase": "play",
+  "level": "B-L0",
+  "note": "SEG B 第一次鼠标点击「撤销」按钮的那一帧"
+ },
+ {
+  "id": "A11",
+  "kind": "clear",
+  "frame": 4544,
+  "t_ms": 75733,
+  "seg": "B",
+  "phase": "play",
+  "level": "B-L1",
+  "note": "SEG B 第 2 关通关定格帧：逻辑通关事件帧为 4536，+8 帧落位后取帧"
+ },
+ {
+  "id": "A12",
+  "kind": "last_frame",
+  "frame": 7199,
+  "t_ms": 119983,
+  "seg": "B",
+  "phase": "outro",
+  "level": "B-L7",
+  "note": "最后一帧（帧 7199，t=119983ms）"
+ }
+]

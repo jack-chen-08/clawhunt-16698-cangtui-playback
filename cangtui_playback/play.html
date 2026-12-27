@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>《仓推》CANGTUI — 单文件可玩版</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f7f2e8; }
+  canvas { display: block; width: 1280px; height: 720px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+/* ============ prng.js ============ */
+// 确定性伪随机数发生器：mulberry32 + 字符串种子混合。
+// 轨迹可复算的前提之一：任何随机性都只来自这里，不读时间、不读系统熵。
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// FNV-1a 32bit，把 "seed:index" 这类标签压成 32bit 整数
+function hash32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/* ============ rules.js ============ */
+// 《仓推》规则核心：状态推进、撤销、通关判定。纯函数式、无渲染依赖。
+// 轨迹录制（tools/record.mjs）与浏览器游戏（src/main.js）共用这一份代码。
+
+const DIRS = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
+
+const KEY_TO_DIR = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+};
+
+function createState(level) {
+  return {
+    levelId: level.id,
+    cols: level.cols,
+    rows: level.rows,
+    walls: level.walls.slice(), // ['#  # ', ...] 每行一个字符串
+    player: level.player.slice(),
+    boxes: level.boxes.map((b) => b.slice()),
+    targets: level.targets.map((t) => t.slice()),
+    steps: 0,
+    pushes: 0,
+    undoDepth: 0,
+    undoStack: [],
+    solved: false,
+  };
+}
+
+function isWall(state, x, y) {
+  if (x < 0 || y < 0 || x >= state.cols || y >= state.rows) return true;
+  return state.walls[y][x] === '#';
+}
+
+function boxIndexAt(state, x, y) {
+  for (let i = 0; i < state.boxes.length; i++) {
+    if (state.boxes[i][0] === x && state.boxes[i][1] === y) return i;
+  }
+  return -1;
+}
+
+function isSolved(state) {
+  return state.boxes.every((b) => state.targets.some((t) => t[0] === b[0] && t[1] === b[1]));
+}
+
+// 返回 {ok, pushed, block}。ok=false 表示撞墙/撞箱，状态不变（日志仍记一次按键）。
+function tryMove(state, dirName) {
+  const d = DIRS[dirName];
+  if (!d) return { ok: false, reason: 'unknown_dir' };
+  const [dx, dy] = d;
+  const nx = state.player[0] + dx;
+  const ny = state.player[1] + dy;
+  if (isWall(state, nx, ny)) return { ok: false, reason: 'wall' };
+  const bi = boxIndexAt(state, nx, ny);
+  if (bi >= 0) {
+    const bx = nx + dx;
+    const by = ny + dy;
+    if (isWall(state, bx, by) || boxIndexAt(state, bx, by) >= 0) {
+      return { ok: false, reason: 'box_blocked' };
+    }
+    state.undoStack.push({
+      player: state.player.slice(),
+      boxIndex: bi,
+      boxPos: state.boxes[bi].slice(),
+      steps: state.steps,
+      pushes: state.pushes,
+    });
+    state.boxes[bi] = [bx, by];
+    state.player = [nx, ny];
+    state.steps += 1;
+    state.pushes += 1;
+    state.undoDepth = state.undoStack.length;
+    state.solved = isSolved(state);
+    return { ok: true, pushed: true, boxIndex: bi };
+  }
+  state.undoStack.push({
+    player: state.player.slice(),
+    boxIndex: -1,
+    boxPos: null,
+    steps: state.steps,
+    pushes: state.pushes,
+  });
+  state.player = [nx, ny];
+  state.steps += 1;
+  state.undoDepth = state.undoStack.length;
+  state.solved = isSolved(state);
+  return { ok: true, pushed: false };
+}
+
+function undoMove(state) {
+  const rec = state.undoStack.pop();
+  if (!rec) return { ok: false, reason: 'empty' };
+  if (rec.boxIndex >= 0) state.boxes[rec.boxIndex] = rec.boxPos.slice();
+  state.player = rec.player.slice();
+  state.steps = rec.steps;
+  state.pushes = rec.pushes;
+  state.undoDepth = state.undoStack.length;
+  state.solved = isSolved(state);
+  return { ok: true, undone: rec.boxIndex >= 0 ? 'push' : 'walk' };
+}
+
+// 合法方向列表（用于录制器挑一个「非最优但合法」的走法来演示撤销）
+function legalDirs(state) {
+  const out = [];
+  for (const name of Object.keys(DIRS)) {
+    const [dx, dy] = DIRS[name];
+    const nx = state.player[0] + dx;
+    const ny = state.player[1] + dy;
+    if (isWall(state, nx, ny)) continue;
+    const bi = boxIndexAt(state, nx, ny);
+    if (bi >= 0) {
+      const bx = nx + dx;
+      const by = ny + dy;
+      if (isWall(state, bx, by) || boxIndexAt(state, bx, by) >= 0) continue;
+    }
+    out.push(name);
+  }
+  return out;
+}
+
+function snapshot(state) {
+  return {
+    levelId: state.levelId,
+    player: state.player.slice(),
+    boxes: state.boxes.map((b) => b.slice()).sort((a, b) => (a[1] - b[1]) || (a[0] - b[0])),
+    steps: state.steps,
+    pushes: state.pushes,
+    undoDepth: state.undoDepth,
+    solved: state.solved,
+  };
+}
+
+/* ============ solver.js ============ */
+// 离线求解器：从任意状态 BFS 出「最短剩余步数」（步=一次方向键，含走位与推箱）。
+// 用途有三：① 生成关卡时判可解与难度分级；② 录制时给轨迹打 remaining 标注；
+// ③ 与 tests/solve.py（独立 Python 实现）交叉复算，防止同一份代码自证自洽。
+
+
+const ORDER = ['up', 'left', 'right', 'down'];
+
+function boxesKey(boxes) {
+  const a = boxes.map((b) => b[1] * 100 + b[0]).sort((x, y) => x - y);
+  return a.join(',');
+}
+
+function enc(player, boxes) {
+  return player[1] * 100 + player[0] + '|' + boxesKey(boxes);
+}
+
+function shortest(state, { maxNodes = 400000 } = {}) {
+  const targets = state.targets;
+  const goal = (boxes) => boxes.every((b) => targets.some((t) => t[0] === b[0] && t[1] === b[1]));
+  const startBoxes = state.boxes.map((b) => b.slice());
+  const startPlayer = state.player.slice();
+
+  if (goal(startBoxes)) return { dist: 0, dirs: [], nodes: 0 };
+
+  const startKey = enc(startPlayer, startBoxes);
+  const dist = new Map([[startKey, 0]]);
+  const parent = new Map([[startKey, null]]);
+  let frontier = [{ player: startPlayer, boxes: startBoxes }];
+  let nodes = 0;
+  let depth = 0;
+
+  while (frontier.length) {
+    const next = [];
+    depth += 1;
+    for (const cur of frontier) {
+      const curKey = enc(cur.player, cur.boxes);
+      for (const name of ORDER) {
+        const [dx, dy] = DIRS[name];
+        const nx = cur.player[0] + dx;
+        const ny = cur.player[1] + dy;
+        if (isWall(state, nx, ny)) continue;
+        let boxes = cur.boxes;
+        const bi = boxes.findIndex((b) => b[0] === nx && b[1] === ny);
+        if (bi >= 0) {
+          const bx = nx + dx;
+          const by = ny + dy;
+          if (isWall(state, bx, by)) continue;
+          if (boxes.some((b) => b[0] === bx && b[1] === by)) continue;
+          boxes = boxes.map((b, i) => (i === bi ? [bx, by] : b));
+        }
+        const key = enc([nx, ny], boxes);
+        if (dist.has(key)) continue;
+        nodes += 1;
+        if (nodes > maxNodes) return { dist: null, dirs: null, nodes, truncated: true };
+        dist.set(key, depth);
+        parent.set(key, { prev: curKey, dir: name });
+        if (goal(boxes)) {
+          // 回溯路径
+          const dirs = [];
+          let k = key;
+          while (parent.get(k)) {
+            dirs.push(parent.get(k).dir);
+            k = parent.get(k).prev;
+          }
+          dirs.reverse();
+          return { dist: dirs.length, dirs, nodes };
+        }
+        next.push({ player: [nx, ny], boxes });
+      }
+    }
+    frontier = next;
+  }
+  return { dist: null, dirs: null, nodes };
+}
+
+
+/* ============ generator.js ============ */
+// 关卡生成器：种子 → 关卡（保证可解，且最短解长度落在困难档区间）。
+// 全部随机性来自 mulberry32(seed + index)，同一 (seed, index) 必得同一张图。
+
+
+function randInt(rng, n) {
+  return Math.floor(rng() * n);
+}
+
+function buildLevel(seed, index, opts) {
+  const { cols, rows, nBoxes, nWalls, minLen, maxLen, maxNodes } = opts;
+  const rng = mulberry32(hash32(seed + ':' + index));
+
+  // 1. 外框墙 + 内障碍
+  const grid = [];
+  for (let y = 0; y < rows; y++) {
+    let row = '';
+    for (let x = 0; x < cols; x++) {
+      const border = x === 0 || y === 0 || x === cols - 1 || y === rows - 1;
+      row += border ? '#' : ' ';
+    }
+    grid.push(row.split(''));
+  }
+  const inner = [];
+  for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) inner.push([x, y]);
+  // 洗牌（同源 rng）
+  for (let i = inner.length - 1; i > 0; i--) {
+    const j = randInt(rng, i + 1);
+    [inner[i], inner[j]] = [inner[j], inner[i]];
+  }
+  for (let i = 0; i < nWalls; i++) grid[inner[i][1]][inner[i][0]] = '#';
+  const free = inner.slice(nWalls);
+
+  // 2. 目标点 / 箱子 / 玩家
+  const targets = [];
+  const boxes = [];
+  const used = new Set();
+  for (let i = 0; i < nBoxes; i++) {
+    const c = free[randInt(rng, free.length)];
+    const k = c[0] + ',' + c[1];
+    if (used.has(k)) { i--; continue; }
+    used.add(k); targets.push([c[0], c[1]]); boxes.push([c[0], c[1]]);
+  }
+  // 把箱子挪到非目标格（推回去才算解）；至少隔一格，避免开局即通关
+  for (let i = 0; i < nBoxes; i++) {
+    for (let t = 0; t < 200; t++) {
+      const c = free[randInt(rng, free.length)];
+      const k = c[0] + ',' + c[1];
+      if (used.has(k)) continue;
+      const isTarget = targets.some((tt) => tt[0] === c[0] && tt[1] === c[1]);
+      if (isTarget) continue;
+      boxes[i] = [c[0], c[1]];
+      used.add(k);
+      break;
+    }
+  }
+  // 玩家位置：空余格（非墙、非箱）
+  let player = null;
+  for (let t = 0; t < 400; t++) {
+    const c = free[randInt(rng, free.length)];
+    if (boxes.some((b) => b[0] === c[0] && b[1] === c[1])) continue;
+    player = [c[0], c[1]];
+    break;
+  }
+  if (!player) return null;
+
+  const walls = grid.map((r) => r.join(''));
+  return {
+    id: null,
+    cols, rows, walls, boxes, targets, player,
+    // 供求解器直接用
+    _solverView: {
+      cols, rows, walls, boxes, targets, player,
+    },
+  };
+}
+
+// 生成一个关卡：反复抽样直到最短解长度落在 [minLen, maxLen]
+function makeLevel(seed, index, opts = {}) {
+  const conf = {
+    cols: 11, rows: 9,
+    nBoxes: 2,
+    nWalls: 12,
+    minLen: 20,
+    maxLen: 40,
+    maxNodes: 250000,
+    maxAttempts: 400,
+    ...opts,
+  };
+  for (let attempt = 0; attempt < conf.maxAttempts; attempt++) {
+    // 每一轮尝试都用 (seed, index, attempt) 做种子，保证整条抽样链可复算
+    const raw = buildLevel(seed, index + '#' + attempt, conf);
+    if (!raw) continue;
+    const res = shortest(raw._solverView, { maxNodes: conf.maxNodes });
+    if (res.dist === null) continue;
+    if (res.dist < conf.minLen || res.dist > conf.maxLen) continue;
+    return {
+      id: index,
+      cols: raw.cols, rows: raw.rows, walls: raw.walls,
+      boxes: raw.boxes, targets: raw.targets, player: raw.player,
+      optimalLen: res.dist,
+      optimalDirs: res.dirs,
+      solveNodes: res.nodes,
+      genAttempt: attempt,
+      seedUsed: seed + ':' + index + '#' + attempt,
+    };
+  }
+  throw new Error('level generation failed for seed=' + seed + ' index=' + index);
+}
+
+// 关卡导出为 ASCII（便于人读与 scene.json 存档）
+function levelToAscii(level) {
+  // 逐格按「墙 > 箱/目标 > 玩家」的优先级落字，玩家站在目标点上写 '+'（否则 ascii 会把目标点吃掉）
+  const g = level.walls.map((r) => r.split(''));
+  const hasBox = (x, y) => level.boxes.some((b) => b[0] === x && b[1] === y);
+  const hasTgt = (x, y) => level.targets.some((t) => t[0] === x && t[1] === y);
+  for (let y = 0; y < level.rows; y++) {
+    for (let x = 0; x < level.cols; x++) {
+      if (g[y][x] === '#') continue;
+      const b = hasBox(x, y);
+      const t = hasTgt(x, y);
+      g[y][x] = b && t ? '*' : b ? '$' : t ? '.' : ' ';
+    }
+  }
+  const [px, py] = level.player;
+  g[py][px] = hasTgt(px, py) ? '+' : '@';
+  return g.map((r) => r.join('')).join('\n');
+}
+
+/* ============ layout.js ============ */
+// 版式常量：渲染器与录制器（鼠标坐标）共用，避免两处写死坐标漂移。
+
+const W = 1280;
+const H = 720;
+const FPS = 60;
+const TILE = 60;
+
+const HEADER = { x: 0, y: 0, w: W, h: 64 };
+const BOARD = { x: 40, y: 96, cols: 11, rows: 9, w: 11 * TILE, h: 9 * TILE };
+const HUD = { x: 724, y: 96, w: 516, h: 540 };
+const UNDO_BTN = { x: 760, y: 536, w: 220, h: 58 };
+const FOOTER = { x: 40, y: 652, w: 1200, h: 56 };
+
+const COLORS = {
+  bg: '#f7f2e8',
+  panel: '#fffdf7',
+  panelEdge: '#e3d6bd',
+  ink: '#4a3a2a',
+  inkSoft: '#8a7761',
+  accent: '#d97706',
+  wall: '#b09a80',
+  wallEdge: '#8a7455',
+  floorA: '#f2ead9',
+  floorB: '#ece2cf',
+  target: '#d9a441',
+  box: '#c98b4b',
+  boxEdge: '#8b5a2b',
+  boxDone: '#79a85f',
+  boxDoneEdge: '#4f7a3c',
+  player: '#e07a3f',
+  playerEdge: '#a8501f',
+  cardBg: '#fbf6ea',
+};
+
+const UNDO_CENTER = { x: UNDO_BTN.x + UNDO_BTN.w / 2, y: UNDO_BTN.y + UNDO_BTN.h / 2 };
+
+/* ============ playback.js ============ */
+// 时间线回放引擎：把 trajectory.json（关卡定义 + 输入动作表）按帧展开成逐帧描述。
+// Node（tools/record.mjs 产出 jsonl 证据）与浏览器（record.html 渲染视频）共用这一份，
+// 保证「证据文件里的状态」与「画面里的状态」来自同一段代码、同一条输入序列。
+
+
+const ANIM_FRAMES = 8; // 一次移动的滑动动画帧数
+
+function frameToMs(f, fps = 60) {
+  return Math.round((f * 1000) / fps);
+}
+
+// 逐帧状态必须是快照：状态推进是就地改写的，直接引用会让所有早期帧都显示末态
+function snapOf(state) {
+  return {
+    levelId: state.levelId,
+    player: state.player.slice(),
+    boxes: state.boxes.map((b) => b.slice()),
+    steps: state.steps,
+    pushes: state.pushes,
+    undoDepth: state.undoDepth,
+    solved: state.solved,
+  };
+}
+
+function levelScore(steps, optimalLen) {
+  return Math.max(200, 1000 - 10 * Math.max(0, steps - optimalLen));
+}
+
+function buildTimeline(traj) {
+  const fps = traj.meta.fps;
+  const total = traj.meta.total_frames;
+  const actionsByFrame = new Map();
+  for (const a of traj.actions) actionsByFrame.set(a.frame, a);
+
+  const blocks = [];
+  for (const seg of traj.segments) {
+    for (const blk of seg.levels) {
+      blocks.push({ ...blk, seg: seg.name, segIdx: seg.index });
+    }
+  }
+
+  const frames = new Array(total);
+  let bi = -1;
+  let state = null;
+  let score = 0;
+  let solvedLevels = 0;
+  let lastAction = null;
+  let cursor = null;
+  let snap = null;
+  let animState = null; // 当前正在播的滑动动画（跨帧存活到 ANIM_FRAMES 帧）
+
+  for (let f = 0; f < total; f++) {
+    while (bi + 1 < blocks.length && f >= blocks[bi + 1].start) bi += 1;
+    const blk = bi >= 0 ? blocks[bi] : null;
+    const seg = traj.segments.find((s) => s.start_frame <= f && f < s.end_frame);
+    const inTransition = !!seg && seg.transition_frames > 0 && f < seg.start_frame + seg.transition_frames;
+
+    if (blk && blk._owned === undefined) blk._owned = bi;
+    // 进入新关卡块（含第二段第一个关卡块）：重置状态
+    if (blk && !inTransition && state && state.levelId !== blk.def.id) {
+      state = createState(blk.def);
+      snap = snapOf(state);
+    } else if (blk && !inTransition && state === null) {
+      state = createState(blk.def);
+      snap = snapOf(state);
+    }
+
+    let phase;
+    if (inTransition) phase = 'transition';
+    else if (!blk) phase = 'final';
+    else if (f < blk.intro_end) phase = 'intro';
+    else if (f >= blk.outro_start) phase = 'outro';
+    else phase = 'play';
+
+    const a = actionsByFrame.get(f) || null;
+    let anim = null;
+
+    if (a) {
+      const seqBefore = state.steps;
+      if (a.type === 'key') {
+        const dirMap = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+        const [dx, dy] = dirMap[a.dir];
+        const prevPlayer = state.player.slice();
+        const prevBoxIdx = state.boxes.findIndex(
+          (b) => b[0] === state.player[0] + dx && b[1] === state.player[1] + dy,
+        );
+        const prevBoxPos = prevBoxIdx >= 0 ? state.boxes[prevBoxIdx].slice() : null;
+        const res = tryMove(state, a.dir);
+        a.result = res.ok ? 'ok' : 'blocked';
+        a.pushed = !!res.pushed;
+        if (res.ok) {
+          anim = {
+            kind: 'move',
+            playerFrom: prevPlayer,
+            boxIdx: res.pushed ? prevBoxIdx : -1,
+            boxFrom: prevBoxPos,
+          };
+        }
+      } else if (a.type === 'mouse') {
+        const res = undoMove(state);
+        a.result = res.ok ? 'undone:' + res.undone : 'empty';
+        cursor = { x: a.x, y: a.y, frame: f };
+        anim = { kind: 'undo' };
+      }
+      a.state_after = {
+        levelId: state.levelId,
+        player: state.player.slice(),
+        boxes: state.boxes.map((b) => b.slice()),
+        steps: state.steps,
+        pushes: state.pushes,
+        undoDepth: state.undoDepth,
+        solved: state.solved,
+        seqBefore,
+      };
+      a.score_after = score;
+      a.solved_levels_after = solvedLevels;
+      lastAction = a;
+      snap = snapOf(state);
+      if (anim) animState = { ...anim, frame: f };
+    }
+    // 动画窗：动作帧起连续 ANIM_FRAMES 帧带 anim（t=0..ANIM_FRAMES-1），之后清掉
+    if (animState) {
+      const t = f - animState.frame;
+      if (t >= ANIM_FRAMES) animState = null;
+    }
+    const animOut = animState
+      ? { ...animState, t: f - animState.frame, k: (f - animState.frame) / ANIM_FRAMES }
+      : null;
+
+    if (state && state.solved && !state.__scored) {
+      state.__scored = true;
+      score += levelScore(state.steps, blk.def.optimalLen);
+      solvedLevels += 1;
+    }
+
+    frames[f] = {
+      f,
+      t_ms: frameToMs(f, fps),
+      seg: seg ? seg.name : null,
+      segIdx: seg ? seg.index : null,
+      levelIdx: blk && !inTransition ? blk.levelIdx : null,
+      levelDef: blk && !inTransition ? blk.def : null,
+      phase,
+      state: snap,
+      anim: animOut,
+      lastAction,
+      cursor: cursor && f - cursor.frame < 24 ? { x: cursor.x, y: cursor.y, age: f - cursor.frame } : null,
+      score,
+      solvedLevels,
+    };
+  }
+
+  return frames;
+}
+
+// 逐帧装饰：seed 标签、剩余最优步数、本关得分增益、总帧数。
+// 录制器与浏览器渲染器都调这一份，避免两端口径漂移。
+function decorateFrames(frames, traj) {
+  const totalFrames = traj.meta.total_frames;
+  const segBy = new Map(traj.segments.map((s) => [s.name, s]));
+  for (const fr of frames) {
+    fr.totalFrames = totalFrames;
+    const seg = segBy.get(fr.seg);
+    fr.seedLabel = seg ? seg.seed : '';
+    if (fr.phase === 'transition' || fr.phase === 'final') {
+      fr.remaining = null;
+      fr.levelScoreGain = 0;
+      continue;
+    }
+    const def = fr.levelDef;
+    if (fr.phase === 'intro') fr.remaining = def.optimalLen;
+    else if (fr.lastAction && fr.lastAction.levelId === def.id) fr.remaining = fr.lastAction.remaining_after;
+    else fr.remaining = def.optimalLen;
+    fr.levelScoreGain = fr.state && fr.state.solved ? levelScore(fr.state.steps, def.optimalLen) : 0;
+  }
+  return frames;
+}
+
+/* ============ render.js ============ */
+// 渲染器：纯函数 drawFrame(ctx, frame, traj)。不读时钟、不读随机数，同一帧号必得同一画面。
+// 交互版（src/main.js）与录制版（src/record.js）共用这份渲染。
+
+
+const FONT = '"Noto Sans CJK SC", "Noto Sans SC", "DejaVu Sans", sans-serif';
+
+function rr(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function timecode(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const frac = Math.floor(ms % 1000);
+  return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${String(frac).padStart(3, '0')}`;
+}
+
+const DIR_GLYPH = { up: '↑', down: '↓', left: '←', right: '→' };
+
+function lerp(a, b, k) {
+  return a + (b - a) * k;
+}
+
+function drawBoard(ctx, fr) {
+  const st = fr.state;
+  const an = fr.anim;
+  const def = fr.levelDef;
+
+  // 棋盘底板
+  ctx.fillStyle = COLORS.floorB;
+  rr(ctx, BOARD.x - 12, BOARD.y - 12, BOARD.w + 24, BOARD.h + 24, 18);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.panelEdge;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  for (let y = 0; y < def.rows; y++) {
+    for (let x = 0; x < def.cols; x++) {
+      const px = BOARD.x + x * TILE;
+      const py = BOARD.y + y * TILE;
+      const wall = def.walls[y][x] === '#';
+      if (wall) {
+        ctx.fillStyle = COLORS.wall;
+        rr(ctx, px + 2, py + 2, TILE - 4, TILE - 4, 8);
+        ctx.fill();
+        ctx.strokeStyle = COLORS.wallEdge;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = (x + y) % 2 === 0 ? COLORS.floorA : COLORS.floorB;
+        rr(ctx, px + 2, py + 2, TILE - 4, TILE - 4, 6);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 目标点
+  for (const [tx, ty] of def.targets) {
+    const cxp = BOARD.x + tx * TILE + TILE / 2;
+    const cyp = BOARD.y + ty * TILE + TILE / 2;
+    ctx.beginPath();
+    ctx.arc(cxp, cyp, TILE * 0.2, 0, Math.PI * 2);
+    ctx.strokeStyle = COLORS.target;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cxp, cyp, TILE * 0.07, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.target;
+    ctx.fill();
+  }
+
+  // 箱子（含推箱插值）
+  st.boxes.forEach((b, i) => {
+    let bx = b[0];
+    let by = b[1];
+    if (an && an.kind === 'move' && an.boxIdx === i && an.boxFrom) {
+      bx = lerp(an.boxFrom[0], b[0], an.k);
+      by = lerp(an.boxFrom[1], b[1], an.k);
+    }
+    const px = BOARD.x + bx * TILE;
+    const py = BOARD.y + by * TILE;
+    const onTarget = def.targets.some((t) => t[0] === b[0] && t[1] === b[1]);
+    ctx.fillStyle = onTarget ? COLORS.boxDone : COLORS.box;
+    rr(ctx, px + 9, py + 9, TILE - 18, TILE - 18, 8);
+    ctx.fill();
+    ctx.strokeStyle = onTarget ? COLORS.boxDoneEdge : COLORS.boxEdge;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // 箱面十字
+    ctx.strokeStyle = onTarget ? COLORS.boxDoneEdge : COLORS.boxEdge;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px + 16, py + TILE / 2);
+    ctx.lineTo(px + TILE - 16, py + TILE / 2);
+    ctx.moveTo(px + TILE / 2, py + 16);
+    ctx.lineTo(px + TILE / 2, py + TILE - 16);
+    ctx.stroke();
+  });
+
+  // 玩家（含走位插值）
+  let pxx = st.player[0];
+  let pyy = st.player[1];
+  if (an && an.kind === 'move' && an.playerFrom) {
+    pxx = lerp(an.playerFrom[0], st.player[0], an.k);
+    pyy = lerp(an.playerFrom[1], st.player[1], an.k);
+  }
+  const pcx = BOARD.x + pxx * TILE + TILE / 2;
+  const pcy = BOARD.y + pyy * TILE + TILE / 2;
+  ctx.beginPath();
+  ctx.arc(pcx, pcy, TILE * 0.31, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.player;
+  ctx.fill();
+  ctx.strokeStyle = COLORS.playerEdge;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  // 眼睛
+  ctx.fillStyle = '#fffdf7';
+  ctx.beginPath();
+  ctx.arc(pcx - 6, pcy - 4, 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(pcx + 6, pcy - 4, 3.4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawHud(ctx, fr) {
+  const st = fr.state;
+  const def = fr.levelDef;
+
+  ctx.fillStyle = COLORS.panel;
+  rr(ctx, HUD.x, HUD.y, HUD.w, HUD.h, 18);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.panelEdge;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  let y = HUD.y + 52;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLORS.inkSoft;
+  ctx.font = `600 22px ${FONT}`;
+  ctx.fillText('当前关卡', HUD.x + 28, y);
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `bold 40px ${FONT}`;
+  ctx.fillText(`${fr.seg}-L${fr.levelIdx}`, HUD.x + 150, y + 4);
+
+  // 通关徽标
+  if (st.solved) {
+    ctx.fillStyle = COLORS.boxDone;
+    rr(ctx, HUD.x + HUD.w - 190, HUD.y + 24, 162, 44, 22);
+    ctx.fill();
+    ctx.fillStyle = '#fdfdf7';
+    ctx.font = `bold 24px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('已通关 CLEAR', HUD.x + HUD.w - 109, HUD.y + 54);
+    ctx.textAlign = 'left';
+  }
+
+  y += 70;
+  ctx.strokeStyle = COLORS.panelEdge;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(HUD.x + 24, y - 22);
+  ctx.lineTo(HUD.x + HUD.w - 24, y - 22);
+  ctx.stroke();
+
+  const remaining = fr.remaining;
+  const rows = [
+    ['步数 steps', String(st.steps)],
+    ['推箱 pushes', String(st.pushes)],
+    ['撤销栈 undo', String(st.undoDepth)],
+    ['最短剩余 remaining', String(remaining)],
+    ['本关最优 optimal', String(def.optimalLen)],
+    ['累计得分 score', String(fr.score)],
+    ['已通关关卡', `${fr.solvedLevels} / 8`],
+  ];
+  for (const [k, v] of rows) {
+    ctx.fillStyle = COLORS.inkSoft;
+    ctx.font = `600 22px ${FONT}`;
+    ctx.fillText(k, HUD.x + 28, y);
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `bold 28px ${FONT}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(v, HUD.x + HUD.w - 28, y + 2);
+    ctx.textAlign = 'left';
+    y += 46;
+  }
+
+  // 步数进度条（steps vs optimal）
+  const frac = Math.min(1, st.steps / Math.max(1, def.optimalLen));
+  const bx = HUD.x + 28;
+  const bw = HUD.w - 56;
+  ctx.fillStyle = COLORS.floorB;
+  rr(ctx, bx, y - 6, bw, 14, 7);
+  ctx.fill();
+  ctx.fillStyle = COLORS.accent;
+  rr(ctx, bx, y - 6, Math.max(14, bw * frac), 14, 7);
+  ctx.fill();
+
+  // 撤销按钮
+  const hovered = fr.cursor && fr.cursor.x >= UNDO_BTN.x && fr.cursor.x <= UNDO_BTN.x + UNDO_BTN.w
+    && fr.cursor.y >= UNDO_BTN.y && fr.cursor.y <= UNDO_BTN.y + UNDO_BTN.h;
+  ctx.fillStyle = hovered ? COLORS.accent : COLORS.panel;
+  rr(ctx, UNDO_BTN.x, UNDO_BTN.y, UNDO_BTN.w, UNDO_BTN.h, 14);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.accent;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = hovered ? '#fffdf7' : COLORS.accent;
+  ctx.font = `bold 28px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('↩ 撤销 Undo', UNDO_BTN.x + UNDO_BTN.w / 2, UNDO_BTN.y + 38);
+  ctx.textAlign = 'left';
+
+  // 图例
+  ctx.fillStyle = COLORS.inkSoft;
+  ctx.font = `600 19px ${FONT}`;
+  ctx.fillText('seed ' + fr.seedLabel, HUD.x + 300, UNDO_BTN.y + 30);
+  ctx.fillText('60fps · 1280×720', HUD.x + 300, UNDO_BTN.y + 56);
+}
+
+function drawHeader(ctx, fr) {
+  ctx.fillStyle = COLORS.panel;
+  ctx.fillRect(0, 0, W, HEADER.h);
+  ctx.fillStyle = COLORS.panelEdge;
+  ctx.fillRect(0, HEADER.h - 2, W, 2);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `bold 30px ${FONT}`;
+  ctx.fillText('《仓推》CANGTUI · 游玩轨迹回放', 40, 43);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = COLORS.accent;
+  ctx.font = `bold 26px ${FONT}`;
+  ctx.fillText(`SEG ${fr.seg || '-'}`, W - 300, 42);
+
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `600 24px ${FONT}`;
+  ctx.fillText(`t=${timecode(fr.t_ms)}  f=${String(fr.f).padStart(4, '0')}`, W - 32, 42);
+  ctx.textAlign = 'left';
+}
+
+function drawFooter(ctx, fr) {
+  ctx.fillStyle = COLORS.panel;
+  rr(ctx, FOOTER.x, FOOTER.y, FOOTER.w, FOOTER.h, 14);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.panelEdge;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const a = fr.lastAction;
+  let act = '（无输入）';
+  if (a) {
+    if (a.type === 'key') {
+      const g = DIR_GLYPH[a.dir] || '?';
+      act = `按键 ${g} ${a.key}  →  ${a.result}${a.pushed ? ' · 推箱' : ''}  [${a.kind}]`;
+    } else {
+      act = `鼠标 click (${a.x},${a.y})  →  ${a.result}  [${a.kind}]`;
+    }
+  }
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `600 24px ${FONT}`;
+  ctx.fillText('最近动作: ' + act, FOOTER.x + 22, FOOTER.y + 37);
+
+  // 全局时间线进度
+  const total = fr.totalFrames;
+  const bx = FOOTER.x + 720;
+  const bw = FOOTER.w - 760;
+  ctx.fillStyle = COLORS.floorB;
+  rr(ctx, bx, FOOTER.y + 20, bw, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = COLORS.accent;
+  rr(ctx, bx, FOOTER.y + 20, Math.max(16, bw * (fr.f / (total - 1))), 16, 8);
+  ctx.fill();
+}
+
+function drawBanner(ctx, fr) {
+  const def = fr.levelDef;
+  const cx = BOARD.x + BOARD.w / 2;
+  const cy = BOARD.y + BOARD.h / 2;
+  ctx.fillStyle = 'rgba(251,246,234,0.93)';
+  rr(ctx, cx - 250, cy - 84, 500, 168, 24);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.accent;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  if (fr.phase === 'intro') {
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `bold 46px ${FONT}`;
+    ctx.fillText(`关卡 ${fr.seg}-L${fr.levelIdx}`, cx, cy - 8);
+    ctx.fillStyle = COLORS.inkSoft;
+    ctx.font = `600 28px ${FONT}`;
+    ctx.fillText(`最优解 ${def.optimalLen} 步 · 困难档`, cx, cy + 44);
+  } else {
+    ctx.fillStyle = COLORS.boxDone;
+    ctx.font = `bold 48px ${FONT}`;
+    ctx.fillText('通关 CLEAR', cx, cy - 6);
+    ctx.fillStyle = COLORS.inkSoft;
+    ctx.font = `600 28px ${FONT}`;
+    ctx.fillText(`步数 ${fr.state.steps} · 最优 ${def.optimalLen} · 得分 +${fr.levelScoreGain}`, cx, cy + 44);
+  }
+  ctx.textAlign = 'left';
+}
+
+function drawTransitionCard(ctx, fr) {
+  ctx.fillStyle = COLORS.cardBg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = COLORS.accent;
+  ctx.font = `bold 76px ${FONT}`;
+  ctx.fillText('SEGMENT B', W / 2, 300);
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `bold 44px ${FONT}`;
+  ctx.fillText('切换录制段 · 新随机种子 · 新关卡序列', W / 2, 384);
+  ctx.fillStyle = COLORS.inkSoft;
+  ctx.font = `600 32px ${FONT}`;
+  ctx.fillText(`seed ${fr.seedLabel} · 录制参数 60fps / 1280×720 / H.264`, W / 2, 452);
+  ctx.fillText('转场标注 1 秒（frames 3600–3659）', W / 2, 512);
+
+  // 进度细线
+  const seg = fr.seg;
+  ctx.fillStyle = COLORS.panelEdge;
+  ctx.fillRect(340, 580, 600, 4);
+  ctx.fillStyle = COLORS.accent;
+  ctx.fillRect(340, 580, 600 * ((fr.f - 3600 + 1) / 60), 4);
+  ctx.fillText('', 0, 0);
+  ctx.textAlign = 'left';
+  void seg;
+}
+
+function drawFinalCard(ctx, fr) {
+  ctx.fillStyle = COLORS.cardBg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `bold 60px ${FONT}`;
+  ctx.fillText('录制结束', W / 2, 300);
+  ctx.fillStyle = COLORS.inkSoft;
+  ctx.font = `600 34px ${FONT}`;
+  ctx.fillText(`累计通关 ${fr.solvedLevels} 关 · 得分 ${fr.score}`, W / 2, 380);
+  ctx.fillText(`总帧数 7200 · 120.000 秒`, W / 2, 440);
+  ctx.textAlign = 'left';
+}
+
+function drawCursor(ctx, cur) {
+  const { x, y, age } = cur;
+  ctx.beginPath();
+  ctx.arc(x, y, 10 + age * 1.6, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(217,119,6,0.75)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + 4, y + 26);
+  ctx.lineTo(x + 11, y + 18);
+  ctx.lineTo(x + 20, y + 24);
+  ctx.closePath();
+  ctx.fillStyle = '#2f2418';
+  ctx.fill();
+  ctx.strokeStyle = '#fffdf7';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+// 主入口：fr 为 playback.buildTimeline 产出的逐帧描述（已带 remaining / seedLabel 等字段）
+function drawFrame(ctx, fr) {
+  ctx.save();
+  ctx.fillStyle = COLORS.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  if (fr.phase === 'transition') {
+    drawTransitionCard(ctx, fr);
+    drawHeader(ctx, fr);
+    ctx.restore();
+    return;
+  }
+  if (fr.phase === 'final') {
+    drawFinalCard(ctx, fr);
+    drawHeader(ctx, fr);
+    ctx.restore();
+    return;
+  }
+
+  drawHeader(ctx, fr);
+  drawBoard(ctx, fr);
+  drawHud(ctx, fr);
+  if (fr.phase === 'intro' || fr.phase === 'outro') drawBanner(ctx, fr);
+  drawFooter(ctx, fr);
+  if (fr.cursor) drawCursor(ctx, fr.cursor);
+  ctx.restore();
+}
+
+/* ============ app.js ============ */
+// 交互版主循环（可直接玩）：键盘 ↑↓←→ 移动，鼠标点「撤销」按钮或按 Z 撤销，N 换一关。
+// 与录制回放共用 rules/generator/render，所以「手玩看到的画面」和「视频里的画面」同一套管法。
+
+
+const KEYMAP = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'up', s: 'down', a: 'left', d: 'right',
+};
+
+function startApp(canvas) {
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let seedIdx = 0;
+  let levelIdx = 0;
+  let level = makeLevel('LIVE', levelIdx, { nBoxes: 2, nWalls: 12, minLen: 12, maxLen: 40, maxNodes: 200000, maxAttempts: 400 });
+  level.id = 'LIVE-L0';
+  let state = createState(level);
+  let score = 0;
+  let solvedLevels = 0;
+  let anim = null; // {kind, dx, dy, boxIdx, boxFrom, startFrame}
+  let cursor = null;
+  let frame = 0;
+  let lastAction = null;
+  let t0 = performance.now();
+
+  function snap() {
+    return {
+      levelId: state.levelId, player: state.player.slice(),
+      boxes: state.boxes.map((b) => b.slice()),
+      steps: state.steps, pushes: state.pushes, undoDepth: state.undoDepth, solved: state.solved,
+    };
+  }
+
+  function nextLevel() {
+    levelIdx += 1;
+    level = makeLevel('LIVE', levelIdx, { nBoxes: 2, nWalls: 12, minLen: 12, maxLen: 40, maxNodes: 200000, maxAttempts: 400 });
+    level.id = 'LIVE-L' + levelIdx;
+    state = createState(level);
+    anim = null;
+    lastAction = null;
+  }
+
+  function act(dir, key) {
+    const before = snap();
+    const r = tryMove(state, dir);
+    const kind = r.ok ? 'optimal' : 'blocked';
+    anim = r.ok ? {
+      kind: 'move',
+      dx: { up: 0, down: 0, left: -1, right: 1 }[dir],
+      dy: { up: -1, down: 1, left: 0, right: 0 }[dir],
+      boxIdx: r.pushed ? state.boxes.findIndex((b) => b[0] === before.player[0] + (dir === 'left' ? -1 : dir === 'right' ? 1 : 0) && b[1] === before.player[1] + (dir === 'up' ? -1 : dir === 'down' ? 1 : 0)) : -1,
+      boxFrom: null,
+      startFrame: frame,
+    } : null;
+    if (anim && anim.boxIdx >= 0) anim.boxFrom = before.boxes[anim.boxIdx].slice();
+    lastAction = { levelId: state.levelId, key, dir, result: r.ok ? 'ok' : 'blocked', pushed: r.pushed, kind };
+    if (state.solved && state.steps > 0) {
+      const gain = Math.max(200, 1000 - 10 * Math.max(0, state.steps - level.optimalLen));
+      if (!state.__scored) { state.__scored = true; score += gain; solvedLevels += 1; }
+    }
+  }
+
+  function doUndo() {
+    const r = undoMove(state);
+    anim = null;
+    lastAction = { levelId: state.levelId, type: 'mouse', target: 'undo', result: r.ok ? 'ok' : 'empty' };
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'z' || e.key === 'Z') { doUndo(); return; }
+    if (e.key === 'n' || e.key === 'N') { nextLevel(); return; }
+    const d = KEYMAP[e.key];
+    if (d) { e.preventDefault(); act(d, e.key); }
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    cursor = { x, y, frame };
+    if (x >= UNDO_BTN.x && x <= UNDO_BTN.x + UNDO_BTN.w && y >= UNDO_BTN.y && y <= UNDO_BTN.y + UNDO_BTN.h) {
+      doUndo();
+    }
+  });
+
+  function loop() {
+    const elapsed = performance.now() - t0;
+    frame = Math.floor((elapsed * 60) / 1000);
+    if (anim && frame - anim.startFrame >= ANIM_FRAMES) anim = null;
+    const fr = {
+      f: frame,
+      t_ms: Math.round((frame * 1000) / 60),
+      seg: 'LIVE',
+      phase: state.solved ? 'clear' : 'play',
+      levelIdx,
+      levelDef: level,
+      state: snap(),
+      anim: anim ? { ...anim, frame } : null,
+      lastAction,
+      cursor: cursor && frame - cursor.frame < 24 ? { x: cursor.x, y: cursor.y, age: frame - cursor.frame } : null,
+      remaining: level.optimalLen - state.steps > 0 ? Math.max(0, level.optimalLen - state.steps) : 0,
+      score,
+      solvedLevels,
+      totalFrames: 0,
+      seedLabel: 'LIVE',
+      levelScoreGain: state.solved ? 1000 : 0,
+    };
+    drawFrame(ctx, fr);
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* ============ boot ============ */
+startApp(document.getElementById("c"));
+
+</script>
+</body>
+</html>
