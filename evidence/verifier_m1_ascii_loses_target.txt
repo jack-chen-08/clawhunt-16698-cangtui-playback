@@ -1,22 +1,40 @@
 TAP version 13
-# Subtest: 隐藏关卡：候选 shortest 的最短步数 == oracle BFS
-ok 1 - 隐藏关卡：候选 shortest 的最短步数 == oracle BFS
+# Subtest: 隐藏关卡 HF-1：候选 shortest 的最短步数 == oracle BFS
+ok 1 - 隐藏关卡 HF-1：候选 shortest 的最短步数 == oracle BFS
   ---
-  duration_ms: 2328.410596
+  duration_ms: 384.466385
   type: 'test'
   ...
-# Subtest: 隐藏关卡：最优方向序列按 oracle 规则重放能通关且步数等于最优
-ok 2 - 隐藏关卡：最优方向序列按 oracle 规则重放能通关且步数等于最优
+# Subtest: 隐藏关卡 HF-1：最优方向序列按 oracle 规则重放能通关且步数等于最优
+ok 2 - 隐藏关卡 HF-1：最优方向序列按 oracle 规则重放能通关且步数等于最优
   ---
-  duration_ms: 737.516393
+  duration_ms: 267.459589
   type: 'test'
   ...
-# Subtest: ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
-not ok 3 - ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
+# Subtest: 隐藏关卡 HF-1：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+ok 3 - 隐藏关卡 HF-1：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
   ---
-  duration_ms: 136.712599
+  duration_ms: 59.996798
   type: 'test'
-  location: '/mnt/c/Users/X/Desktop/交付_16698/04_verifier/test_01_generator_oracle.mjs:36:1'
+  ...
+# Subtest: 隐藏关卡 HF-2：候选 shortest 的最短步数 == oracle BFS
+ok 4 - 隐藏关卡 HF-2：候选 shortest 的最短步数 == oracle BFS
+  ---
+  duration_ms: 257.605389
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-2：最优方向序列按 oracle 规则重放能通关且步数等于最优
+ok 5 - 隐藏关卡 HF-2：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  ---
+  duration_ms: 88.140297
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-2：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+not ok 6 - 隐藏关卡 HF-2：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  ---
+  duration_ms: 43.935998
+  type: 'test'
+  location: '/mnt/c/Users/X/Desktop/交付_16698/04_verifier/test_01_generator_oracle.mjs:33:3'
   failureType: 'testCodeFailure'
   error: |-
     HF-2: ascii 目标点与关卡数据不一致
@@ -29,14 +47,84 @@ not ok 3 - ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡
   actual: '6,7'
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///mnt/c/Users/X/Desktop/%E4%BA%A4%E4%BB%98_16698/04_verifier/test_01_generator_oracle.mjs:41:12)
+    TestContext.<anonymous> (file:///mnt/c/Users/X/Desktop/%E4%BA%A4%E4%BB%98_16698/04_verifier/test_01_generator_oracle.mjs:37:12)
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
-# Subtest: ASCII 三态字符：玩家站目标写 +，箱子落位写 *
-not ok 4 - ASCII 三态字符：玩家站目标写 +，箱子落位写 *
+# Subtest: 隐藏关卡 HF-3：候选 shortest 的最短步数 == oracle BFS
+ok 7 - 隐藏关卡 HF-3：候选 shortest 的最短步数 == oracle BFS
   ---
-  duration_ms: 8.5921
+  duration_ms: 354.407386
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-3：最优方向序列按 oracle 规则重放能通关且步数等于最优
+ok 8 - 隐藏关卡 HF-3：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  ---
+  duration_ms: 253.23509
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-3：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+ok 9 - 隐藏关卡 HF-3：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  ---
+  duration_ms: 119.010495
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-4：候选 shortest 的最短步数 == oracle BFS
+ok 10 - 隐藏关卡 HF-4：候选 shortest 的最短步数 == oracle BFS
+  ---
+  duration_ms: 61.153998
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-4：最优方向序列按 oracle 规则重放能通关且步数等于最优
+ok 11 - 隐藏关卡 HF-4：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  ---
+  duration_ms: 56.936997
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-4：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+ok 12 - 隐藏关卡 HF-4：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  ---
+  duration_ms: 57.042198
+  type: 'test'
+  ...
+# Subtest: 合成例 SYN-1：ASCII 归档目标点不丢
+ok 13 - 合成例 SYN-1：ASCII 归档目标点不丢
+  ---
+  duration_ms: 3.8901
+  type: 'test'
+  ...
+# Subtest: 合成例 SYN-2：ASCII 归档目标点不丢
+not ok 14 - 合成例 SYN-2：ASCII 归档目标点不丢
+  ---
+  duration_ms: 3.2203
+  type: 'test'
+  location: '/mnt/c/Users/X/Desktop/交付_16698/04_verifier/test_01_generator_oracle.mjs:44:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    SYN-2: ascii 目标点丢失
+    
+    '3,3' !== '2,2 3,3'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '2,2 3,3'
+  actual: '3,3'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/c/Users/X/Desktop/%E4%BA%A4%E4%BB%98_16698/04_verifier/test_01_generator_oracle.mjs:47:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 合成例 SYN-3：ASCII 归档目标点不丢
+ok 15 - 合成例 SYN-3：ASCII 归档目标点不丢
+  ---
+  duration_ms: 2.9228
+  type: 'test'
+  ...
+# Subtest: ASCII 三态字符：玩家站目标写 +，箱子落位写 *
+not ok 16 - ASCII 三态字符：玩家站目标写 +，箱子落位写 *
+  ---
+  duration_ms: 2.9649
   type: 'test'
   location: '/mnt/c/Users/X/Desktop/交付_16698/04_verifier/test_01_generator_oracle.mjs:51:1'
   failureType: 'testCodeFailure'
@@ -55,72 +143,150 @@ not ok 4 - ASCII 三态字符：玩家站目标写 +，箱子落位写 *
     async Test.run (node:internal/test_runner/test:1054:7)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
-# Subtest: 从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0
-ok 5 - 从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0
+# Subtest: 隐藏关卡 HF-1：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+ok 17 - 隐藏关卡 HF-1：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
   ---
-  duration_ms: 5357.193678
+  duration_ms: 820.113867
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-2：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+ok 18 - 隐藏关卡 HF-2：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+  ---
+  duration_ms: 533.308379
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-3：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+ok 19 - 隐藏关卡 HF-3：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+  ---
+  duration_ms: 1525.175978
+  type: 'test'
+  ...
+# Subtest: 隐藏关卡 HF-4：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+ok 20 - 隐藏关卡 HF-4：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+  ---
+  duration_ms: 72.20679
   type: 'test'
   ...
 # Subtest: 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
-ok 6 - 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
+ok 21 - 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
   ---
-  duration_ms: 7.4654
+  duration_ms: 4.670699
   type: 'test'
   ...
 # Subtest: tinyLevel：最短解 = 1 步（左推），与 oracle 一致
-ok 7 - tinyLevel：最短解 = 1 步（左推），与 oracle 一致
+ok 22 - tinyLevel：最短解 = 1 步（左推），与 oracle 一致
   ---
-  duration_ms: 6.6715
+  duration_ms: 4.5534
   type: 'test'
   ...
-# Subtest: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
-ok 8 - 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+# Subtest: 第 0 帧为 intro 相位且 steps = 0（不是末态倒灌）
+ok 23 - 第 0 帧为 intro 相位且 steps = 0（不是末态倒灌）
   ---
-  duration_ms: 586.72634
+  duration_ms: 277.533489
+  type: 'test'
+  ...
+# Subtest: 末帧为通关态
+ok 24 - 末帧为通关态
+  ---
+  duration_ms: 90.304396
+  type: 'test'
+  ...
+# Subtest: 逐帧 steps / pushes 与 oracle 重放一致
+ok 25 - 逐帧 steps / pushes 与 oracle 重放一致
+  ---
+  duration_ms: 202.260392
+  type: 'test'
+  ...
+# Subtest: 逐帧玩家坐标 / 箱子位置与 oracle 重放一致
+ok 26 - 逐帧玩家坐标 / 箱子位置与 oracle 重放一致
+  ---
+  duration_ms: 78.823097
   type: 'test'
   ...
 # Subtest: 相邻动作之间的帧状态互不串味（快照不可变）
-ok 9 - 相邻动作之间的帧状态互不串味（快照不可变）
+ok 27 - 相邻动作之间的帧状态互不串味（快照不可变）
   ---
-  duration_ms: 229.518098
+  duration_ms: 65.257597
   type: 'test'
   ...
-# Subtest: t_ms 是帧号的纯函数：round(f*1000/60)
-ok 10 - t_ms 是帧号的纯函数：round(f*1000/60)
+# Subtest: t_ms 是帧号的纯函数（intro 段）
+ok 28 - t_ms 是帧号的纯函数（intro 段）
   ---
-  duration_ms: 305.082097
+  duration_ms: 61.013098
   type: 'test'
   ...
-# Subtest: 相位序列与动作槽一致（intro → play → outro，无洞无重叠）
-ok 11 - 相位序列与动作槽一致（intro → play → outro，无洞无重叠）
+# Subtest: t_ms 是帧号的纯函数（play 段）
+ok 29 - t_ms 是帧号的纯函数（play 段）
   ---
-  duration_ms: 1085.794398
+  duration_ms: 71.274797
+  type: 'test'
+  ...
+# Subtest: t_ms 是帧号的纯函数（outro 段）
+ok 30 - t_ms 是帧号的纯函数（outro 段）
+  ---
+  duration_ms: 84.093597
+  type: 'test'
+  ...
+# Subtest: 第 0 关块内：intro → play → outro 相位与关卡归属正确
+ok 31 - 第 0 关块内：intro → play → outro 相位与关卡归属正确
+  ---
+  duration_ms: 379.047785
+  type: 'test'
+  ...
+# Subtest: 第 1 关块内：intro → play → outro 相位与关卡归属正确
+ok 32 - 第 1 关块内：intro → play → outro 相位与关卡归属正确
+  ---
+  duration_ms: 229.030691
+  type: 'test'
+  ...
+# Subtest: 关卡块首尾相接（无洞无重叠）
+ok 33 - 关卡块首尾相接（无洞无重叠）
+  ---
+  duration_ms: 130.237395
+  type: 'test'
+  ...
+# Subtest: 关卡块铺满全片帧区间
+ok 34 - 关卡块铺满全片帧区间
+  ---
+  duration_ms: 148.342894
   type: 'test'
   ...
 # Subtest: 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
-ok 12 - 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
+ok 35 - 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
   ---
-  duration_ms: 220.402898
+  duration_ms: 87.996396
   type: 'test'
   ...
 # Subtest: levelScore 公式与边界
-ok 13 - levelScore 公式与边界
+ok 36 - levelScore 公式与边界
   ---
-  duration_ms: 43.536297
+  duration_ms: 17.1228
   type: 'test'
   ...
-# Subtest: timeline 里 score 单调不减，且每关通关只计一次
-ok 14 - timeline 里 score 单调不减，且每关通关只计一次
+# Subtest: timeline 里 score 单调不减
+ok 37 - timeline 里 score 单调不减
   ---
-  duration_ms: 1039.613526
+  duration_ms: 552.644178
   type: 'test'
   ...
-1..14
-# tests 14
+# Subtest: 两关均按最优通关 ⇒ 末帧累计分 2000
+ok 38 - 两关均按最优通关 ⇒ 末帧累计分 2000
+  ---
+  duration_ms: 198.723492
+  type: 'test'
+  ...
+# Subtest: 两关均通关 ⇒ 末帧 solvedLevels = 2（每关只计一次）
+ok 39 - 两关均通关 ⇒ 末帧 solvedLevels = 2（每关只计一次）
+  ---
+  duration_ms: 168.164493
+  type: 'test'
+  ...
+1..39
+# tests 39
 # suites 0
-# pass 12
-# fail 2
+# pass 36
+# fail 3
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 5613.444105
+# duration_ms 3095.273505

@@ -4,8 +4,8 @@
   "max": 100,
   "machine_max": 100,
   "manual_max": 0,
-  "resolve_rule": "resolved = (failed == 0 and tests == 14)；score = 100 * passed / 14",
-  "pass_line": "全绿（14/14，resolved=true）才算通过；85.0 只是内部预警线，不当作放行线",
+  "resolve_rule": "resolved = (failed == 0 and tests == 39)；score = 100 * passed / 39",
+  "pass_line": "全绿（39/39，resolved=true）才算通过；85.0 只是内部预警线，不当作放行线",
   "dimensions": [
     {"id": "A", "name": "求解器最短步数与最优序列", "points": 2, "judge": "machine",
      "entry": "04_verifier/run_verifier.py", "tests": ["test_01 第 1 条", "test_01 第 2 条"],

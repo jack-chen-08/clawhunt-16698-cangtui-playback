@@ -8,12 +8,12 @@
 | 文件 | 证明什么 | 关键数值 | 复跑命令 |
 |---|---|---|---|
 | `01_initial_starter.txt` | 初始工程必须挂（题有难度、不是空题） | 10 passed / 4 failed，score 71.43，exit 1；挂在 `test_01` 3/4（ASCII 两条）与 `test_03` 1/2（逐帧快照两条） | `python3 04_verifier/run_verifier.py 02_starter` |
-| `02_reference.txt` | 参考解必须全绿 | 14 passed / 0 failed，score 100.0，resolved=True，exit 0 | `python3 04_verifier/run_verifier.py 03_reference` |
+| `02_reference.txt` | 参考解必须全绿 | 39 passed / 0 failed，score 100.0，resolved=True，exit 0 | `python3 04_verifier/run_verifier.py 03_reference` |
 | `03_alt_1.txt` | 等价实现 alt_1 假阳性 = 0 | 14 / 0，exit 0 | `python3 04_verifier/run_verifier.py variants/alt_1` |
 | `04_alt_2.txt` | 等价实现 alt_2 假阳性 = 0 | 14 / 0，exit 0 | `python3 04_verifier/run_verifier.py variants/alt_2` |
 | `05_mutant_m1_ascii_loses_target.txt` | 变异体 1（F1 回退）必须被抓 | 12 passed / 2 failed，exit 1 | `python3 04_verifier/run_verifier.py mutants/m1_ascii_loses_target` |
 | `06_mutant_m2_frame_state_shared.txt` | 变异体 2（F2 回退）必须被抓 | 12 passed / 2 failed，exit 1 | `python3 04_verifier/run_verifier.py mutants/m2_frame_state_shared` |
-| `07_empty_submission.txt` | 空提交拿 0 分（判据不恒真） | 0 passed / 14 failed，score 0.0，exit 1 | `python3 04_verifier/run_verifier.py evidence/_empty_submission` |
+| `07_empty_submission.txt` | 空提交拿 0 分（判据不恒真） | 0 passed / 39 failed，score 0.0，exit 1 | `python3 04_verifier/run_verifier.py evidence/_empty_submission` |
 | `08_mutants_summary.txt` | 上表 7 个目标的 passed/failed 一览 | 同 `mutants_summary.json` 的 `targets` | `cat evidence/mutants_summary.json` |
 
 ## 二、合规与可复算证据
@@ -40,4 +40,4 @@
 
 ## 四、判据口径
 
-`score = 100 × passed / 14`；`resolved = (failed == 0 and tests == 14)`。**放行线是全绿 14/14**（85.0 只是内部预警线）。
+`score = 100 × passed / 39`；`resolved = (failed == 0 and tests == 39)`。**放行线是全绿 39/39**（85.0 只是内部预警线）。

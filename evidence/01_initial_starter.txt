@@ -1,10 +1,13 @@
-# date: 2026-12-27T12:00:03+08:00
+# date: 2026-12-27T12:20:53+08:00
 # cmd : python3 04_verifier/run_verifier.py 02_starter
 ---
-TARGET 02_starter: 10 passed / 4 failed (tests=14, score=71.43, resolved=False)
-  FAILED: ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
+TARGET 02_starter: 32 passed / 7 failed (tests=39, score=82.05, resolved=False)
+  FAILED: 隐藏关卡 HF-2：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  FAILED: 合成例 SYN-2：ASCII 归档目标点不丢
   FAILED: ASCII 三态字符：玩家站目标写 +，箱子落位写 *
-  FAILED: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+  FAILED: 第 0 帧为 intro 相位且 steps = 0（不是末态倒灌）
+  FAILED: 逐帧 steps / pushes 与 oracle 重放一致
+  FAILED: 逐帧玩家坐标 / 箱子位置与 oracle 重放一致
   FAILED: 相邻动作之间的帧状态互不串味（快照不可变）
 RESULT: FAIL
 --- exit: 1

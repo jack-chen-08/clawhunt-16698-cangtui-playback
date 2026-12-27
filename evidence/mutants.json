@@ -1,8 +1,8 @@
 {
-  "note": "变异体 = 只把参考解的某一处修复回退成 02_starter 版（其余与 03_reference 逐字节相同）；必须被 14 条用例抓到。",
+  "note": "变异体 = 只把参考解的某一处修复回退成 02_starter 版（其余与 03_reference 逐字节相同）；必须被 39 条用例抓到。",
   "base": "03_reference",
   "starter": "02_starter",
-  "generated_at": "2026-12-27T12:00:33+08:00",
+  "generated_at": "2026-12-27T12:21:11+08:00",
   "mutants": [
     {
       "id": "m1_ascii_loses_target",

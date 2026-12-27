@@ -33,7 +33,7 @@
 
 ```bash
 python3 04_verifier/run_verifier.py 02_starter    # 10 passed / 4 failed（test_01 3/4、test_03 1/2）
-python3 04_verifier/run_verifier.py 03_reference  # 14 passed / 0 failed
+python3 04_verifier/run_verifier.py 03_reference  # 39 passed / 0 failed
 python3 04_verifier/test_package.py               # 四态断言：reference 绿 / starter 挂 / mutants 挂 / alts 绿
 ```
 

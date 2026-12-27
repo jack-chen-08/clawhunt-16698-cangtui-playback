@@ -1,11 +1,11 @@
-# date: 2026-12-27T12:00:44+08:00
+# date: 2026-12-27T12:21:23+08:00
 # cmd : python3 scripts/run_evidence.py（第 4 步）
 ---
-tests            14（04_verifier/test_0[1-5]*.mjs，node --test）
+tests            39（04_verifier/test_0[1-5]*.mjs，node --test）
 hidden_fixtures  levels=4 synthetic=3 opts={"nBoxes": 2, "nWalls": 10, "minLen": 12, "maxLen": 40, "maxNodes": 120000, "maxAttempts": 120}
 02_starter       28 文件 / 106608 字节
 03_reference     28 文件 / 107063 字节
-04_verifier      11 文件 / 33205 字节
+04_verifier      11 文件 / 35898 字节
 STARTER_TO_REFERENCE.diff  101 行
 cangtui_playback video.mp4  6165182 字节
 --- exit: 0

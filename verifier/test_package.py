@@ -5,7 +5,7 @@
     python3 test_package.py        # 或 pytest -q test_package.py
 
 断言口径（期望值写死，不读任何候选自评）：
-  · 03_reference / solution        0 failed, 14 passed
+  · 03_reference / solution        0 failed, 39 passed
   · variants/alt_1、alt_2          0 failed
   · mutants/m1_*、m2_*             must fail（至少 1 条挂）
   · 02_starter、starter            必须挂（≥1 条）
@@ -27,12 +27,12 @@ def _mutants():
 
 def test_reference_all_green():
     r = run("03_reference")
-    assert r["failed"] == 0 and r["tests"] == 14, r
+    assert r["failed"] == 0 and r["tests"] == 39, r
 
 
 def test_solution_mirror_all_green():
     r = run("solution")
-    assert r["failed"] == 0 and r["tests"] == 14, r
+    assert r["failed"] == 0 and r["tests"] == 39, r
 
 
 def test_variants_green():

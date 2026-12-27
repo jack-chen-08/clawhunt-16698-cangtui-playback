@@ -1,7 +1,7 @@
 MIT License
 
 Copyright (c) 2026 沈确 (shenque) / Cangtui Playback Project (delivery package 16698)
-适用：04_verifier/*.mjs（14 条断言 + oracle_model.mjs）、04_verifier/hidden_fixtures.json、run_verifier.py、test_package.py、mutants/*、variants/*
+适用：04_verifier/*.mjs（39 条断言 + oracle_model.mjs）、04_verifier/hidden_fixtures.json、run_verifier.py、test_package.py、mutants/*、variants/*
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

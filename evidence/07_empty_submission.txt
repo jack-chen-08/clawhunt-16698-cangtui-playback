@@ -1,20 +1,45 @@
-# date: 2026-12-27T12:00:33+08:00
+# date: 2026-12-27T12:21:11+08:00
 # cmd : python3 04_verifier/run_verifier.py evidence/_empty_submission
 ---
-TARGET evidence/_empty_submission: 0 passed / 14 failed (tests=14, score=0.0, resolved=False)
-  FAILED: 隐藏关卡：候选 shortest 的最短步数 == oracle BFS
-  FAILED: 隐藏关卡：最优方向序列按 oracle 规则重放能通关且步数等于最优
-  FAILED: ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致
+TARGET evidence/_empty_submission: 0 passed / 39 failed (tests=39, score=0.0, resolved=False)
+  FAILED: 隐藏关卡 HF-1：候选 shortest 的最短步数 == oracle BFS
+  FAILED: 隐藏关卡 HF-1：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  FAILED: 隐藏关卡 HF-1：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  FAILED: 隐藏关卡 HF-2：候选 shortest 的最短步数 == oracle BFS
+  FAILED: 隐藏关卡 HF-2：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  FAILED: 隐藏关卡 HF-2：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  FAILED: 隐藏关卡 HF-3：候选 shortest 的最短步数 == oracle BFS
+  FAILED: 隐藏关卡 HF-3：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  FAILED: 隐藏关卡 HF-3：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  FAILED: 隐藏关卡 HF-4：候选 shortest 的最短步数 == oracle BFS
+  FAILED: 隐藏关卡 HF-4：最优方向序列按 oracle 规则重放能通关且步数等于最优
+  FAILED: 隐藏关卡 HF-4：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）
+  FAILED: 合成例 SYN-1：ASCII 归档目标点不丢
+  FAILED: 合成例 SYN-2：ASCII 归档目标点不丢
+  FAILED: 合成例 SYN-3：ASCII 归档目标点不丢
   FAILED: ASCII 三态字符：玩家站目标写 +，箱子落位写 *
-  FAILED: 从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0
+  FAILED: 隐藏关卡 HF-1：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+  FAILED: 隐藏关卡 HF-2：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+  FAILED: 隐藏关卡 HF-3：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
+  FAILED: 隐藏关卡 HF-4：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0
   FAILED: 撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）
   FAILED: tinyLevel：最短解 = 1 步（左推），与 oracle 一致
-  FAILED: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+  FAILED: 第 0 帧为 intro 相位且 steps = 0（不是末态倒灌）
+  FAILED: 末帧为通关态
+  FAILED: 逐帧 steps / pushes 与 oracle 重放一致
+  FAILED: 逐帧玩家坐标 / 箱子位置与 oracle 重放一致
   FAILED: 相邻动作之间的帧状态互不串味（快照不可变）
-  FAILED: t_ms 是帧号的纯函数：round(f*1000/60)
-  FAILED: 相位序列与动作槽一致（intro → play → outro，无洞无重叠）
+  FAILED: t_ms 是帧号的纯函数（intro 段）
+  FAILED: t_ms 是帧号的纯函数（play 段）
+  FAILED: t_ms 是帧号的纯函数（outro 段）
+  FAILED: 第 0 关块内：intro → play → outro 相位与关卡归属正确
+  FAILED: 第 1 关块内：intro → play → outro 相位与关卡归属正确
+  FAILED: 关卡块首尾相接（无洞无重叠）
+  FAILED: 关卡块铺满全片帧区间
   FAILED: 动画窗：每个动作帧起，连续 8 帧带 anim，第 9 帧起消失
   FAILED: levelScore 公式与边界
-  FAILED: timeline 里 score 单调不减，且每关通关只计一次
+  FAILED: timeline 里 score 单调不减
+  FAILED: 两关均按最优通关 ⇒ 末帧累计分 2000
+  FAILED: 两关均通关 ⇒ 末帧 solvedLevels = 2（每关只计一次）
 RESULT: FAIL
 --- exit: 1

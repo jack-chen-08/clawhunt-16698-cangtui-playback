@@ -7,7 +7,7 @@
   · alt_1 = solver.js 换写法（本脚本不动，见同目录 variant_1/src/lib/solver.js）
            + generator.js 坐标集合查表 + playback.js freezeState 逐 key 复制
   · alt_2 = generator.js 字符表谓词 + playback.js JSON 往返深拷贝
-  · 等价实现必须同样 14/14 全绿（假阳性 = 0）
+  · 等价实现必须同样 39/39 全绿（假阳性 = 0）
 本脚本可重跑（幂等）；产物已落盘，交付包里直接带着。
 """
 import pathlib

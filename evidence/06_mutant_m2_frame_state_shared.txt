@@ -1,8 +1,10 @@
-# date: 2026-12-27T12:00:33+08:00
+# date: 2026-12-27T12:21:11+08:00
 # cmd : python3 04_verifier/run_verifier.py mutants/m2_frame_state_shared
 ---
-TARGET mutants/m2_frame_state_shared: 12 passed / 2 failed (tests=14, score=85.71, resolved=False)
-  FAILED: 逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）
+TARGET mutants/m2_frame_state_shared: 35 passed / 4 failed (tests=39, score=89.74, resolved=False)
+  FAILED: 第 0 帧为 intro 相位且 steps = 0（不是末态倒灌）
+  FAILED: 逐帧 steps / pushes 与 oracle 重放一致
+  FAILED: 逐帧玩家坐标 / 箱子位置与 oracle 重放一致
   FAILED: 相邻动作之间的帧状态互不串味（快照不可变）
 RESULT: FAIL
 --- exit: 1

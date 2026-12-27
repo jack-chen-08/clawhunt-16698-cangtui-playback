@@ -92,7 +92,7 @@ def main():
         shutil.rmtree(empty)
     empty.mkdir(parents=True)
     (empty / "README.txt").write_text(
-        "空提交夹具：没有任何实现文件，判分器应当 0 passed / 14 failed。\n", encoding="utf-8")
+        "空提交夹具：没有任何实现文件，判分器应当 0 passed / 39 failed。\n", encoding="utf-8")
 
     # 1) 七个目标逐个实跑
     plan = [
@@ -114,12 +114,12 @@ def main():
             bad.append("%s 应全绿却 FAIL（%d failed）" % (target, r["failed"]))
         if kind == "must_fail" and r["resolved"]:
             bad.append("%s 应挂却全绿" % target)
-        if target == "03_reference" and not (r["passed"] == 14 and r["failed"] == 0):
-            bad.append("03_reference 应为 14 passed / 0 failed，实际 %d/%d" % (r["passed"], r["failed"]))
+        if target == "03_reference" and not (r["passed"] == 39 and r["failed"] == 0):
+            bad.append("03_reference 应为 39 passed / 0 failed，实际 %d/%d" % (r["passed"], r["failed"]))
 
     # 2) 变异体规格与实跑汇总
     spec = {
-        "note": "变异体 = 只把参考解的某一处修复回退成 02_starter 版（其余与 03_reference 逐字节相同）；必须被 14 条用例抓到。",
+        "note": "变异体 = 只把参考解的某一处修复回退成 02_starter 版（其余与 03_reference 逐字节相同）；必须被 39 条用例抓到。",
         "base": "03_reference", "starter": "02_starter", "generated_at": stamp(),
         "mutants": [
             {"id": m, "path": "mutants/%s" % m, "file_reverted_to_starter": "src/lib/" + f,
@@ -170,7 +170,7 @@ def main():
     fx = json.loads((VER / "hidden_fixtures.json").read_text(encoding="utf-8"))
     diff = BASE / "STARTER_TO_REFERENCE.diff"
     lines = [
-        "tests            14（04_verifier/test_0[1-5]*.mjs，node --test）",
+        "tests            39（04_verifier/test_0[1-5]*.mjs，node --test）",
         "hidden_fixtures  levels=%d synthetic=%d opts=%s" % (
             len(fx["levels"]), len(fx["synthetic"]), json.dumps(fx["opts"], ensure_ascii=False)),
         "02_starter       %d 文件 / %d 字节" % (len(dir_files(BASE / "02_starter")),

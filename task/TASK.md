@@ -2,7 +2,7 @@
 
 > 交付物：一套「独立中型项目 · 游玩轨迹」材料的可判分任务包。
 > 你拿到的是**带缺陷的起始工程** `02_starter/`（= `starter/`，逐字节同源），
-> 要做的是**按症状把两处缺陷修好**，让独立判分器 14/14 全绿。
+> 要做的是**按症状把两处缺陷修好**，让独立判分器 39/39 全绿。
 
 ## 一、你手上有什么
 
@@ -11,7 +11,7 @@
 | `02_starter/`（`starter/`） | 起始工程：`src/lib/*.js` 八个模块 + `src/*.html` + `src/main.js` + `src/record.js` + `tools/` + `tests/` + `segments.json`。**含 F1、F2 两处缺陷**，可独立运行，别改 `tools/` `tests/` 的断言口径 |
 | `02_input/` | 输入素材：`种子与录制参数.md`（两个种子与全部常数）、`关卡设计.md`（生成算法 + 16 关参数表）、`缺陷现场.md`（两处缺陷的现场与复现命令）、`隐藏夹具口径.md`（判分夹具为什么选它） |
 | `docs/SPEC.md` | 交付口径与已知边界（时空口径、7200 帧/120s 的分段、采样网格） |
-| `docs/RUBRIC.md` | 14 条断言的分值与通过线 |
+| `docs/RUBRIC.md` | 39 条断言的分值与通过线 |
 | `docs/BLOCKING_CRITERIA.md` | 8 条一票否决项 |
 
 ## 二、要做什么（两处缺陷，按症状定位，不给你行号）
@@ -39,15 +39,15 @@
 
 ```bash
 # 在包根（本目录的上一层）
-python3 04_verifier/run_verifier.py 02_starter        # 起始态：10 passed / 4 failed，resolved=False
-python3 04_verifier/run_verifier.py 03_reference      # 参考解：14 passed / 0 failed，resolved=True
+python3 04_verifier/run_verifier.py 02_starter        # 起始态：32 passed / 7 failed，resolved=False
+python3 04_verifier/run_verifier.py 03_reference      # 参考解：39 passed / 0 failed，resolved=True
 python3 04_verifier/run_verifier.py <你的工程目录>     # 判你自己改完的
 ```
 
-- 判分器 14 条断言（`04_verifier/test_01…test_05`），**只看你 `src/lib/` 的导出函数返回值**，
+- 判分器 39 条断言（`04_verifier/test_01…test_05`），**只看你 `src/lib/` 的导出函数返回值**，
   期望值一律来自独立 oracle `04_verifier/oracle_model.mjs`（自有 BFS + 自有重放，不 import 你的实现）；
 - 隐藏夹具 `04_verifier/hidden_fixtures.json`（4 个种子关 + 3 个手搭小图）不在起始工程里，不要去找、不要去猜；
-- 评分：`score = 100 × passed / 14`；**放行线是全绿（`resolved=True`），不接受 85 分算过**；
+- 评分：`score = 100 × passed / 39`；**放行线是全绿（`resolved=True`），不接受 85 分算过**；
 - 一票否决 8 条见 `docs/BLOCKING_CRITERIA.md`：判分器不独立 / 变异体全绿 / 等价实现挂 / 参考解不绿 /
   起始工程竟然全绿 / 夹具泄漏进 starter / 四态证据缺 / 含真实个人信息或第三方付费素材。
 
@@ -62,11 +62,11 @@ python3 04_verifier/run_verifier.py <你的工程目录>     # 判你自己改�
 
 | 态 | 期望 | 判据 |
 |---|---|---|
-| `03_reference`（参考解） | 14 passed / 0 failed | `run_verifier.py 03_reference` exit 0 |
-| `02_starter`（起始态） | 10 passed / 4 failed | exit 1 |
+| `03_reference`（参考解） | 39 passed / 0 failed | `run_verifier.py 03_reference` exit 0 |
+| `02_starter`（起始态） | 32 passed / 7 failed | exit 1 |
 | 变异体（`mutants/m1_*`、`m2_*`） | 每个至少挂 1 条 | `python3 04_verifier/test_package.py` |
-| 等价实现（`variants/alt_1`、`alt_2`） | 14 passed / 0 failed | 同上 |
-| 空提交（`evidence/_empty_submission/`） | 0 passed / 14 failed，score 0.0 | `run_verifier.py evidence/_empty_submission` |
+| 等价实现（`variants/alt_1`、`alt_2`） | 39 passed / 0 failed | 同上 |
+| 空提交（`evidence/_empty_submission/`） | 0 passed / 39 failed，score 0.0 | `run_verifier.py evidence/_empty_submission` |
 
 ## 六、交付结构与格式说明
 

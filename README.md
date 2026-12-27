@@ -1,7 +1,7 @@
 # 交付包 16698 ·《仓推》CANGTUI · B3 游玩轨迹（独立中型项目 · 困难）
 
-一句话：**一个可判分的「游玩轨迹素材 + 定点修复」任务包** —— 起始工程含 2 处真缺陷，独立 oracle 判分器 14 条断言，
-参考解 14/14 全绿、起始工程 10/14、两个等价实现假阳性 0、两个变异体各挂 2 条、空提交 0 分。
+一句话：**一个可判分的「游玩轨迹素材 + 定点修复」任务包** —— 起始工程含 2 处真缺陷，独立 oracle 判分器 39 条断言，
+参考解 39/39 全绿、起始工程 32/39、两个等价实现假阳性 0、两个变异体各挂 3 条 / 4 条、空提交 0 分。
 
 - 客户需求/AC 原文：`01_requirement/`（`需求原文.md`、`AC原文.md`、`题目详情.json`、`我方投标书_16698.md`、`验收口径.md`）
 - 评判口径：`04_rubric/rubric.json` + `docs/RUBRIC.md`；一票否决：`docs/BLOCKING_CRITERIA.md`
@@ -10,8 +10,8 @@
 
 ```bash
 cd ~/桌面/交付_16698
-python3 04_verifier/run_verifier.py 03_reference   # 14 passed / 0 failed, score 100.0, exit 0
-python3 04_verifier/run_verifier.py 02_starter     # 10 passed / 4 failed, score 71.43, exit 1（题有难度）
+python3 04_verifier/run_verifier.py 03_reference   # 39 passed / 0 failed, score 100.0, exit 0
+python3 04_verifier/run_verifier.py 02_starter     # 32 passed / 7 failed, score 82.05, exit 1（题有难度）
 python3 04_verifier/test_package.py                # 四态断言一次性过：reference 绿 / starter 挂 / mutants 挂 / alts 绿
 python3 scripts/run_evidence.py                    # 重算 evidence/ 全部 13 份基线证据（约 90 秒）
 ```
@@ -28,9 +28,9 @@ python3 scripts/run_evidence.py                    # 重算 evidence/ 全部 13 
 ├── 01_requirement/              客户原文 + AC + 题目详情 + 投标书 + 验收口径
 ├── 02_input/                    输入素材：种子与录制参数 / 关卡设计（16 关参数表）/ 缺陷现场 / 隐藏夹具口径
 ├── 02_starter/  ≡ starter/      起始工程（逐字节同源，28 文件）——含 F1、F2 两处缺陷
-├── 03_reference/ ≡ solution/    参考解（逐字节同源，28 文件）——14/14 全绿
-├── 04_verifier/ ≡ verifier/     独立判分器：14 条断言 + oracle_model.mjs + hidden_fixtures.json
-├── 04_rubric/                   rubric.json（6 维度 / 14 条 / 100 分）+ 判据映射.md（AC → 交付物 → 是/否判据）
+├── 03_reference/ ≡ solution/    参考解（逐字节同源，28 文件）——39/39 全绿
+├── 04_verifier/ ≡ verifier/     独立判分器：39 条断言 + oracle_model.mjs + hidden_fixtures.json
+├── 04_rubric/                   rubric.json（6 维度 / 39 条 / 100 分）+ 判据映射.md（AC → 交付物 → 是/否判据）
 ├── 05_license/                  LICENSE + 授权说明.md + licenses/ + verify_log.txt
 ├── mutants/m1_ascii_loses_target, m2_frame_state_shared    两个变异体（单点回退 → 必须挂）
 ├── variants/alt_1, alt_2       两个等价实现（换写法 → 必须全绿，假阳性 0）
@@ -49,20 +49,20 @@ python3 scripts/run_evidence.py                    # 重算 evidence/ 全部 13 
 
 ## 三、判分口径（唯一口径）
 
-- 14 条断言分 6 组：求解器 2 / ASCII 三态（F1）2 / 剩余步数链与撤销 3 / 逐帧快照（F2）3 / 相位·动作槽·动画窗 2 / 计分 2。
-- `score = 100 × passed / 14`；`resolved = (failed == 0 and tests == 14)`。**放行线 = 全绿 14/14，85.0 只是内部预警线。**
+- 39 条断言分 6 组：求解器 8 / ASCII 三态（F1）8 / 剩余步数链与撤销 6 / 逐帧快照（F2）8 / 相位·动作槽·动画窗 5 / 计分 4。
+- `score = 100 × passed / 39`；`resolved = (failed == 0 and tests == 39)`。**放行线 = 全绿 39/39，85.0 只是内部预警线。**
 - 判分器独立性：`oracle_model.mjs` 自带 0 import 独立 BFS 与重放；只经 `helpers.mjs` 的 `loadLib(name)` 触碰候选；
   不读候选自评、不读 `evidence/`；隐藏夹具（`0xH1D*` 等，`hidden_fixtures.json`）**不进 starter**。
 - 缺陷集 = **F1**（`src/lib/generator.js` `levelToAscii` 丢目标点）+ **F2**（`src/lib/playback.js` 帧存可变 state 引用）两条。
-  动画窗（`test_04` 第 2 条）起始工程本就满足 → 属不可破坏的契约，不是缺陷、不设变异体。
+  动画窗（`test_04` 第 5 条）起始工程本就满足 → 属不可破坏的契约，不是缺陷、不设变异体。
 
 | 靶子 | 实测（`evidence/four_state_summary.txt`） |
 |---|---|
-| `02_starter` | exit 1；10 passed / 4 failed |
-| `03_reference` | exit 0；14 passed / 0 failed |
+| `02_starter` | exit 1；32 passed / 7 failed |
+| `03_reference` | exit 0；39 passed / 0 failed |
 | `variants/alt_1`、`alt_2` | exit 0；各 14 / 0（假阳性 0） |
 | `mutants/m1_ascii_loses_target`、`m2_frame_state_shared` | exit 1；各 12 passed / 2 failed |
-| 空提交 `evidence/_empty_submission` | exit 1；0 passed / 14 failed |
+| 空提交 `evidence/_empty_submission` | exit 1；0 passed / 39 failed |
 
 ## 四、已知边界 / 已知限制（照实写）
 

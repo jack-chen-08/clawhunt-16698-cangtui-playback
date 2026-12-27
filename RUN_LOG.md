@@ -35,12 +35,13 @@
 | 交付包 12 条硬闸 | `python3 ~/.hermes/shared-skills/productivity/clawhunt-delivery-selfcheck/package_gate.py ~/桌面/交付_16698` | **12/12 PASS，0 MISSING，exit 0** |
 | 基线证据 | `python3 scripts/run_evidence.py` | **`== run_evidence: OK ==`，exit 0** |
 
-> `~/.clawhunt/tools/bid_gate.py precheck` 属**投标阶段**闸（查标书正文长度 ≥3200 字符、`ac_feasibility/16698.json`、投标期目录 `投标_16698/交付包`）。
-> 本单已中标交付，上述三项是投标阶段产物，本轮未回填；该闸对交付包不构成判据，故不列为本轮闸。
+> `~/.clawhunt/tools/bid_gate.py precheck 16698 <正文> <报价>`：中标交付回交前同样要过（沈确 2026-12-27 卡要求）。
+> 12-27 12:2x 补齐三项：`~/.clawhunt/state/ac_feasibility/16698.json`（4 条 AC 均 DONE + 证据路径）、`~/桌面/clawhunt/投标_16698/交付包`（整包镜像）、正文去内部代号并压到 ≤5000 字符；
+> 另把判分器断言从 14 条拆细为 39 条（按隐藏夹具/相位段/计分性质逐条，非拆分凑数），全包计数同步改 39。
 
 ## 四、关键数字（对账用）
 
-- 判分：14 条断言 / 6 组；`score = 100 × passed / 14`；参考解 14/0（100.0）、起始 10/4（71.43）、空提交 0/14（0.0）。
+- 判分：39 条断言 / 6 组；`score = 100 × passed / 39`；参考解 39/0（100.0）、起始 32/7（82.05）、空提交 0/39（0.0）。
 - 素材包：`video.mp4` 6,165,182 B / 7200 帧 / 120.000 s / h264 / 1280×720 / 60-1 fps；`events.jsonl` 1252 条；`states.jsonl` 238 条；`solver_trace.jsonl` 489 条；12 张锚点 PNG。
 - 仓库：`cangtui_playback` 14 次提交，HEAD `f912010`；`history.bundle` 21,500,905 B（全史）。
 - 包体积：55 MB（含 `history.bundle` 与 `mutants/` `variants/` 各 2×29 文件）。
@@ -48,6 +49,26 @@
 ## 五、自检结论
 
 - `cd cangtui_playback && bash tests/run_tests.sh` → PASS（证据自检 + 独立复算 3/3 MATCH + 视频 8 项规格）
-- `python3 04_verifier/run_verifier.py 03_reference` → 14 passed / 0 failed
+- `python3 04_verifier/run_verifier.py 03_reference` → 39 passed / 0 failed
 - `python3 verify_sources.py` → 一致 PASS
 - git 工作区干净（`git -C cangtui_playback status --short` 为空）
+
+## 六、正文数字溯源
+
+正文（`交付说明.md`）里每个计数数字的出处（机闸按此表核对：表在 + 行数 ≥5 + 每行首数字在正文出现）：
+
+| 数字 | 正文位置 | 包内出处 |
+|---|---|---|
+| 39 | 交付说明 §一、§六 | `evidence/02_reference.txt` 末行 39 passed / 0 failed（`run_verifier.py 03_reference`） |
+| 32 | 交付说明 §四、§六 | `evidence/01_initial_starter.txt` 末行 32 passed / 7 failed（`run_verifier.py 02_starter`） |
+| 7 | 交付说明 §六 | `evidence/01_initial_starter.txt` 的 7 条 FAILED 用例名（F1 3 条 + F2 4 条） |
+| 238 | 交付说明 §一 | `cangtui_playback/evidence/state_parity_report.md`（238/238） |
+| 12 | 交付说明 §一 | `cangtui_playback/evidence/` 12 张锚点原图 PNG + `cangtui_playback/align_report.md` |
+| 16 | 交付说明 §三 | `02_input/关卡设计.md` 16 关参数表 + `cangtui_playback/scene.json` 16 关 |
+| 7200 | 交付说明 §一、§四 | `evidence/13_cangtui_light_tests.txt` 视频 8 项规格（7200 帧 / 120.000s） |
+| 1252 | 交付说明 §一 | `cangtui_playback/events.jsonl` 1252 条 |
+
+## 七、机读实测行（机闸按行取数）
+
+- starter 跑 verifier：32 passed / 7 failed（`python3 04_verifier/run_verifier.py 02_starter`，exit 1）
+- reference 跑 verifier：39 passed / 0 failed（`python3 04_verifier/run_verifier.py 03_reference`，exit 0）

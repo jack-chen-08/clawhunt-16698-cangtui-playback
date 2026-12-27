@@ -1,16 +1,17 @@
 // test_02 —— 求解器标注链：每步后的最短剩余步数必须与 oracle 一致，且沿最优路径每步 -1
+// 断言按隐藏夹具逐条拆开：4 条关卡链 + 1 条撤销 + 1 条 tinyLevel = 6 条。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadLib, loadFixtures, viewOf, tinyLevel } from './helpers.mjs';
-import { oracleShortest, oracleReplay } from './oracle_model.mjs';
+import { oracleShortest } from './oracle_model.mjs';
 
 const fx = loadFixtures();
 
-test('从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态为 0', async () => {
-  const { makeLevel } = await loadLib('generator');
-  const { createState, tryMove } = await loadLib('rules');
-  const { shortest } = await loadLib('solver');
-  for (const f of fx.levels) {
+for (const f of fx.levels) {
+  test(`隐藏关卡 ${f.id}：从初态沿最优路径推进，剩余最短步数每步 -1，末态 0`, async () => {
+    const { makeLevel } = await loadLib('generator');
+    const { createState, tryMove } = await loadLib('rules');
+    const { shortest } = await loadLib('solver');
     const lv = makeLevel(f.seed, f.index, fx.opts);
     const st = createState(lv);
     let expect = oracleShortest(viewOf(lv)).dist;
@@ -27,8 +28,8 @@ test('从关卡初态逐步推进：剩余最短步数每步恰好 -1，末态�
     }
     assert.equal(st.solved, true, `${f.id}: 走完最优序列未通关`);
     assert.equal(st.steps, oracleShortest(viewOf(lv)).dist, `${f.id}: 步数 != 最优`);
-  }
-});
+  });
+}
 
 test('撤销：走错一步再撤销，状态精确回到上一步（步数/推箱/坐标/通关位）', async () => {
   const { createState, tryMove, undoMove, legalDirs } = await loadLib('rules');

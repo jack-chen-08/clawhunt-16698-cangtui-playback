@@ -3,7 +3,7 @@
 - 基线：`02_starter/`（≡ `starter/`，逐字节）
 - 参考解：`03_reference/`（≡ `solution/`，逐字节）
 - 逐行差异：`STARTER_TO_REFERENCE.diff`（只动 2 个文件、共 3 处函数）
-- 复算：`python3 04_verifier/run_verifier.py 02_starter` → 10 passed / 4 failed；`... 03_reference` → 14 passed / 0 failed
+- 复算：`python3 04_verifier/run_verifier.py 02_starter` → 32 passed / 7 failed；`... 03_reference` → 39 passed / 0 failed
 
 ## 一、缺陷 1（F1）· ASCII 归档丢目标点
 

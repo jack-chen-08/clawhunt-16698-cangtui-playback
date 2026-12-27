@@ -5,7 +5,7 @@
 | 件 | 位置 | 内容 |
 |---|---|---|
 | ① B3 游玩轨迹素材包 | `cangtui_playback/`（等价于 `03_reference/` 的产物） | `video.mp4`（H.264 / 60fps / 7200 帧 / 120.000s / 1280×720）+ `events.jsonl`(1252) / `states.jsonl`(238) / `solver_trace.jsonl`(489) + `align_report.md`（12 锚点 × 4 时间轴）+ `scene.json` + `GAPS.md` + `PLAYTEST_REVIEW.md` + `PROVENANCE.md` + `CHANGELOG.md` + `history.bundle` + `evidence/` + `play.html` |
-| ② 可判分的任务包（同一工程的缺陷版/参考版/判分器） | `02_starter/` `03_reference/` `04_verifier/` `mutants/` `variants/` `04_rubric/` `docs/` `evidence/` `scripts/` | 题面（`task/TASK.md`）、起始工程（含 F1+F2 两个真缺陷）、参考解、独立 oracle 判分器（14 条断言）、变异体 2 个、等价实现 2 个、四态实跑证据 |
+| ② 可判分的任务包（同一工程的缺陷版/参考版/判分器） | `02_starter/` `03_reference/` `04_verifier/` `mutants/` `variants/` `04_rubric/` `docs/` `evidence/` `scripts/` | 题面（`task/TASK.md`）、起始工程（含 F1+F2 两个真缺陷）、参考解、独立 oracle 判分器（39 条断言）、变异体 2 个、等价实现 2 个、四态实跑证据 |
 
 ## 二、时空口径（素材包侧，硬契约）
 

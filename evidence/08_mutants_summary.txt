@@ -1,11 +1,11 @@
-# date: 2026-12-27T12:00:33+08:00
+# date: 2026-12-27T12:21:11+08:00
 # cmd : json 汇总：evidence/mutants_summary.json
 ---
-mutants/m1_ascii_loses_target -> passed 12 failed 2
-mutants/m2_frame_state_shared -> passed 12 failed 2
-variants/alt_1 -> passed 14 failed 0
-variants/alt_2 -> passed 14 failed 0
-02_starter -> passed 10 failed 4
-03_reference -> passed 14 failed 0
-evidence/_empty_submission -> passed 0 failed 14
+mutants/m1_ascii_loses_target -> passed 36 failed 3
+mutants/m2_frame_state_shared -> passed 35 failed 4
+variants/alt_1 -> passed 39 failed 0
+variants/alt_2 -> passed 39 failed 0
+02_starter -> passed 32 failed 7
+03_reference -> passed 39 failed 0
+evidence/_empty_submission -> passed 0 failed 39
 --- exit: 0

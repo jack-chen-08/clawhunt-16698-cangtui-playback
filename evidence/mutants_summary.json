@@ -1,60 +1,63 @@
 {
   "note": "实跑结果：variants/alt_1·alt_2 须满分（假阳性=0），mutants/* 须至少 1 条挂。",
-  "generated_at": "2026-12-27T12:00:33+08:00",
+  "generated_at": "2026-12-27T12:21:11+08:00",
   "targets": {
     "mutants/m1_ascii_loses_target": {
       "defect": "F1",
-      "passed": 12,
-      "failed": 2,
-      "score": 85.71,
+      "passed": 36,
+      "failed": 3,
+      "score": 92.31,
       "exit": 1,
       "caught": true,
       "caught_by": [
-        "ASCII 归档不丢信息：目标点 / 箱子 / 玩家位置与关卡数据一致",
+        "隐藏关卡 HF-2：ASCII 归档不丢信息（目标点 / 箱子 / 玩家）",
+        "合成例 SYN-2：ASCII 归档目标点不丢",
         "ASCII 三态字符：玩家站目标写 +，箱子落位写 *"
       ]
     },
     "mutants/m2_frame_state_shared": {
       "defect": "F2",
-      "passed": 12,
-      "failed": 2,
-      "score": 85.71,
+      "passed": 35,
+      "failed": 4,
+      "score": 89.74,
       "exit": 1,
       "caught": true,
       "caught_by": [
-        "逐帧 steps/pushes 与 oracle 重放一致（不是末态倒灌）",
+        "第 0 帧为 intro 相位且 steps = 0（不是末态倒灌）",
+        "逐帧 steps / pushes 与 oracle 重放一致",
+        "逐帧玩家坐标 / 箱子位置与 oracle 重放一致",
         "相邻动作之间的帧状态互不串味（快照不可变）"
       ]
     },
     "variants/alt_1": {
-      "passed": 14,
+      "passed": 39,
       "failed": 0,
       "score": 100.0,
       "exit": 0,
       "false_positive": 0
     },
     "variants/alt_2": {
-      "passed": 14,
+      "passed": 39,
       "failed": 0,
       "score": 100.0,
       "exit": 0,
       "false_positive": 0
     },
     "02_starter": {
-      "passed": 10,
-      "failed": 4,
-      "score": 71.43,
+      "passed": 32,
+      "failed": 7,
+      "score": 82.05,
       "exit": 1
     },
     "03_reference": {
-      "passed": 14,
+      "passed": 39,
       "failed": 0,
       "score": 100.0,
       "exit": 0
     },
     "evidence/_empty_submission": {
       "passed": 0,
-      "failed": 14,
+      "failed": 39,
       "score": 0.0,
       "exit": 1
     }
