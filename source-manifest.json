@@ -2,9 +2,9 @@
   "package": "16698",
   "title": "《仓推》CANGTUI · B3 游玩轨迹 · 交付包",
   "note": "全量文件指纹：path/bytes/sha256。复算：python3 verify_sources.py（exit 0 = 一致）；--rebuild 重写本文件。跳过 __pycache__ / *.pyc / .git / 本文件 / verify_sources.py。",
-  "generated_at": "2026-12-27T12:21:38+08:00",
+  "generated_at": "2026-12-27T12:23:04+08:00",
   "file_count": 386,
-  "total_bytes": 34240557,
+  "total_bytes": 34240148,
   "files": [
     {
       "path": ".gitignore",
@@ -1933,8 +1933,8 @@
     },
     {
       "path": "交付说明.md",
-      "bytes": 7925,
-      "sha256": "02d770b3e653cd13350a69057f973b60edf0959fe969326c5861e4f8483c3d4d"
+      "bytes": 7516,
+      "sha256": "00e180b7e5a76d6a6a10e6e26e2b81524e4ef2df7ea5165b7584c1eb25a211c6"
     }
   ]
 }
